@@ -1086,3 +1086,34 @@ different model family converged at rotation 2: three lows in the `wiki-lint.md`
 row (an unconditional "anchor-pinned", an unconditional reference line, a sentence whose
 subject could not count anything) were fixed and found closed. Rung 4 judged out of
 scope: both guideline hunks align a tool description with its code.
+
+
+## [2026-11-30] port | a ledger where nothing ever closed
+
+A sibling round of 113 commits, 22 touching shared surfaces beyond ledger rows. Most of
+them belong to a hub reground campaign this repository does not run. One item was ported.
+
+**Ledger closure.** The defect corpus holds 836 defect rows and not one closure, although
+the `closure` record kind has existed since the last round but one. A defect fixed in the
+round that found it was logged the same way as one passed over, so every row reads as
+open. `log_defect.py` gains an optional boolean `treated` for a defect already fixed and
+re-checked when it is logged, and `open_defects()`, which returns the defect rows with no
+closure and no `treated`. The Editor-in-Chief's automatic channel now says when each
+marker is written, and step 10 of the staleness reground round marks the round's fixed
+defects `treated`. The sibling found 287 of its 310 open rows already resolved before it
+built this.
+
+Taken only in part. The sibling also widened the round-start ledger lookup from cluster
+overviews to every page type. Blind review of that port found it would not hold here: the
+text claimed three target notations where the ledger has two, a loose slug match pulls in
+another page's rows, and with no closures the first lookup would hand each overview its
+whole defect history — up to 35 rows — against the zero-base rule of passing only an axis
+checklist. The operator chose to keep the old overview lookup and decide the widening
+after a backlog cleanup. The sibling's `lint pending` channel was not ported; there is no
+`pending.py` here.
+
+Ladder: rung 1 PASS (`lint.py meta`, pytest 323). Blind review by a different model
+family converged at rotation 2 after the scope cut. One medium and three lows went to the
+corpus as `run: carryover-round-24`; the medium is that step 10 writes `treated` while the
+lookup sentence beside it does not say to skip treated rows. The existing 836 rows were
+not back-filled.

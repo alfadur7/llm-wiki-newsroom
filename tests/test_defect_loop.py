@@ -123,6 +123,15 @@ def test_append_fills_date_and_rejects_invalid(tmp_path):
         pass
 
 
+def test_open_defects_excludes_closed_and_treated(tmp_path):
+    log = tmp_path / "_defect-log.jsonl"
+    ld.append_records([_valid_defect(mechanism="open"), _valid_defect(mechanism="closed"),
+                       _valid_defect(mechanism="treated", treated=True)], path=log)
+    ld.append_records([{"kind": "closure", "ref_line": 2, "verdict": "closed", "run": "r"}], path=log)
+    assert [r["mechanism"] for _i, r in ld.open_defects(log)] == ["open"]
+    assert ld.validate(_valid_defect(treated="yes"))  # a string is refused
+
+
 def test_validate_requires_treatment_on_accept():
     """Without it `mine_failures` reads the accept as non-preventive and quietly drops
     the cluster out of the recurrence tier — so the judgment is forced at ingest."""

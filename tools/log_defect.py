@@ -18,7 +18,10 @@ commit noise. One batch → low noise.
 
 Three record kinds (`kind`):
 - defect:     {date, layer, target, caught_at, check, cluster, mechanism, severity, addressable,
-               grounded_at?, run}
+               grounded_at?, treated?, run}
+               # treated = already fixed and confirmed when logged (boolean). The row stays
+               # in the corpus and drops out of `open_defects` (the to-do list) only — a row
+               # in the same batch cannot take a closure
 - transition: {date, cluster, surface, change, held_in_delta, held_out_delta, decision,
                rationale, model, note, commit, held_in_sampled, held_out_sampled}
                # model = the measuring apparatus's model generation (MODELS — a join key)
@@ -201,7 +204,21 @@ def validate(rec: dict) -> str | None:
         if adr is not None and not isinstance(adr, bool):
             # A string passes the `is False` comparison, so "no" leaks in as addressable.
             return f"addressable must be a true/false boolean (got {adr!r})"
+        tr = rec.get("treated")
+        if tr is not None and not isinstance(tr, bool):
+            return f"treated must be a true/false boolean (got {tr!r})"
     return None
+
+
+def open_defects(path: Path = LOG_PATH) -> list[tuple[int, dict]]:
+    """(line number, record) for each defect row with no closure and not `treated`.
+    Line numbers are 1-based, the same numbering a closure's `ref_line` uses."""
+    if not path.exists():
+        return []
+    recs = [json.loads(ln) if ln.strip() else {} for ln in path.read_text(encoding="utf-8").splitlines()]
+    closed = {r["ref_line"] for r in recs if r.get("kind") == "closure"}
+    return [(i, r) for i, r in enumerate(recs, 1)
+            if r.get("kind") == "defect" and i not in closed and not r.get("treated")]
 
 
 def append_records(records: list[dict], path: Path = LOG_PATH) -> int:
