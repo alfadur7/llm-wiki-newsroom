@@ -1117,3 +1117,41 @@ family converged at rotation 2 after the scope cut. One medium and three lows we
 corpus as `run: carryover-round-24`; the medium is that step 10 writes `treated` while the
 lookup sentence beside it does not say to skip treated rows. The existing 836 rows were
 not back-filled.
+
+
+## [2026-12-02] port | an anchor-invasion alert that told the author to delete the links the Desk would keep
+
+A sibling round of 17 commits; 7 touch shared surfaces, 5 of them one cluster-quality
+series. One item was ported.
+
+**Anchor-invasion acks.** `lint overview` flags an overview whose narrative links another
+cluster's anchor hubs, and its 🔴 tier recommended `/wiki-lint overview <slug> --fix`. It
+kept counting links the Desk had judged integral, so the only way to quiet it was to
+demote them to plain text; the sibling had legitimate links demoted by `--fix` and later
+restored. The alert now recommends a Desk integrate/demote verdict instead. A stem listed in
+the overview's frontmatter `invasion_ack`, dated by `invasion_ack_date`, is counted apart as
+`[acked N]` and counted again after 90 days; an undated, partial or future date voids the
+list, and an ack whose link is gone from the body is named for removal. Two overviews here
+carry a 🟡 today, so the path has a population. Six regression tests; the old code fails
+them at import.
+
+The guideline wiring went further than the sibling's single sentence. Blind review found
+that a rule saying the Desk judges and someone records had no procedure behind it — the
+Desk is read-only and its reply had no place for a non-defect verdict — and the operator
+chose to wire it rather than ship code only. Step 4 of the zero-base overview round now asks
+the Desk for verdicts on every narrative link to another cluster's anchor hub, acked ones
+included; `desk.md` gains an optional reply section for them; step 10 rebuilds
+`invasion_ack` from those verdicts each round, which also stops one date silently renewing
+older acks.
+
+Not ported: the rest of the cluster-quality series — the reader panel
+(`audit_clusters.py`, `reader_ledger.json`, its runbook), per-hub `anchor_overrides` with
+the necessity check, and the drift safety lines recalibrated to the sibling's six clusters.
+The panel samples about 100 hubs; this corpus has 11.
+
+Ladder: rung 1 PASS (`lint.py meta`, pytest 329). Blind review by a different model family
+converged at rotation 3, the cap: each rotation's fixes surfaced new wiring gaps, none
+critical or high. One medium and five lows went to the corpus as `run: carryover-round-25`;
+the medium is that the alert's handling is wired only into the staleness reground round, so
+on first authoring or a correction round an alert has no actor. Lint output on this corpus
+before and after: the same counts and tiers, new wording only.

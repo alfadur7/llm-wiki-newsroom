@@ -77,6 +77,9 @@ If the same pattern was observed recurring across 2 or more pages, propose a Rub
 - **proposed content**: <principle·criterion to add·revise>
 - **rationale**: <recurringly observed pages·linked flags>
 
+### anchor-invasion verdicts (only when the call asks for them)
+- <stem>: integrate / demote — <1 line against the cluster's `## Overview` identity>
+
 ### token-cost estimate
 Estimated input·output tokens
 ```

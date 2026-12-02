@@ -57,6 +57,8 @@ OVERVIEW_MD_PATH = WIKI / "overview.md"
 # but EDITOR still describes the OLD broader cluster's hubs.
 INVASION_REVIEW_MIN = 3   # ≥ this count → 🟡 review advisory
 INVASION_REWRITE_MIN = 5  # ≥ this count → 🔴 rewrite advisory
+INVASION_ACK_TTL_DAYS = 90  # how long a Desk integration verdict (frontmatter invasion_ack) holds; then counted again.
+                            # Without a record of the verdict, demoting links to silence the alert deletes legitimate ones
 
 L24_D3_MAX_RATIO = 3.0
 
@@ -799,6 +801,18 @@ def _anchor_invasion_line(
     """
     if not anchor_to_cluster:
         return None
+    fm = parse_frontmatter(content)
+    raw_ack = fm.get("invasion_ack") or []
+    ack = {slug_only(str(x)) for x in ([raw_ack] if isinstance(raw_ack, str) else raw_ack)}
+    ack_expired = False
+    if ack:
+        try:
+            age = (_date.today() - _date.fromisoformat(str(fm.get("invasion_ack_date")))).days
+            ack_expired = not 0 <= age <= INVASION_ACK_TTL_DAYS   # a future date is invalid too
+        except ValueError:
+            ack_expired = True   # an undated ack has no effect
+        if ack_expired:
+            ack = set()
 
     paired = (cluster_pairs or {}).get(cluster_slug, set())
 
@@ -813,6 +827,7 @@ def _anchor_invasion_line(
     # Group invasions by owning cluster, excluding paired peers.
     invasions: dict[str, list[str]] = {}
     paired_exempt: dict[str, list[str]] = {}
+    acked: list[str] = []
     seen: set[str] = set()
     for target in WIKILINK_RE.findall(narrative):
         # Strip subdir prefix AND any `#anchor` (Xanadu citation anchoring) so
@@ -826,11 +841,24 @@ def _anchor_invasion_line(
             continue
         if owner in paired:
             paired_exempt.setdefault(owner, []).append(stem)
+        elif stem in ack:
+            acked.append(stem)
         else:
             invasions.setdefault(owner, []).append(stem)
 
+    # Only acks with no link in the body are stale — one that is linked but not foreign
+    # right now may be needed again after a re-clustering.
+    stale = sorted(ack - seen)
+    ack_note = f"  [acked {len(acked)}]" if acked else ""
+    if stale:
+        ack_note += f"  [ack with no link in the body: {', '.join(stale)} — remove it from invasion_ack]"
+    if ack_expired:
+        ack_note = (f"  [invasion_ack expired — over {INVASION_ACK_TTL_DAYS} days, undated or future-dated; "
+                    f"Desk re-judges]")
+    quiet = (f"    [Anchor invasion] {sum(len(v) for v in invasions.values())} unacked refs, "
+             f"below threshold{ack_note}")
     if not invasions:
-        return None
+        return quiet if ack_note else None
 
     # Tier on max-owner count (single concentrated foreign cluster is the
     # honest stale signal; distributed sub-refs across many clusters are
@@ -839,15 +867,15 @@ def _anchor_invasion_line(
     max_owner, max_items = sorted_owners[0]
     max_count = len(max_items)
     if max_count < INVASION_REVIEW_MIN:
-        return None
+        return quiet if ack_note else None
 
     total = sum(len(v) for v in invasions.values())
     if max_count >= INVASION_REWRITE_MIN:
         tier_icon = "🔴"
-        tier_note = f"narrative drift — `/wiki-lint overview {cluster_slug} --fix` recommended"
+        tier_note = "narrative drift — Desk integrate/demote verdict recommended (layers/overview.md anchor-invasion branching)"
     else:
         tier_icon = "🟡"
-        tier_note = "narrative drift — EDITOR review recommended"
+        tier_note = "narrative drift — Desk integrate/demote review recommended"
 
     top = sorted_owners[:2]
     summary = "; ".join(f"{owner}({len(items)})" for owner, items in top)
@@ -858,7 +886,7 @@ def _anchor_invasion_line(
         paired_note = f"  [paired-exempt: {paired_total} refs — {paired_summary}]"
     return (
         f"    [Anchor invasion] {total} foreign anchor refs in narrative "
-        f"(top: {summary}){paired_note}  {tier_icon} {tier_note}"
+        f"(top: {summary}){paired_note}{ack_note}  {tier_icon} {tier_note}"
     )
 
 
