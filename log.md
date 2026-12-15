@@ -1155,3 +1155,51 @@ critical or high. One medium and five lows went to the corpus as `run: carryover
 the medium is that the alert's handling is wired only into the staleness reground round, so
 on first authoring or a correction round an alert has no actor. Lint output on this corpus
 before and after: the same counts and tiers, new wording only.
+
+## [2026-12-15] port | a commit gate that stopped reading at a heredoc, and a speech verb the raw never used
+
+A sibling round of 97 commits. About 30 touch shared surfaces; most of them feed the
+sibling's defect-ledger backlog, which this repo defers, or tools it does not have. Eight
+items were ported.
+
+**Commit gate and heredocs.** `_git_segments` and `_cd_before` stopped scanning at the
+first `<` operator. That kept a heredoc whose document contains `git commit` from forging
+a segment, but it also hid the real commit: `git commit -F - <<'EOF'` returned no segment
+at all, so the ladder advisory never fired. Heredoc bodies are now removed before lexing
+and the rest of the opening line is read as command. **criteria.json** under
+`.claude/skills/` now counts as a guideline file. The Ladder's scope already covered every
+`.claude/` subdirectory except memory/ and hooks/, but the hook matched only `.md`, so a
+commit touching only a criteria file went unflagged.
+
+**Small tool fixes.** `hub body` printed "ADVISORY" while exiting 1 and blocking VERIFY₁;
+it now says FAIL. `fetch_article` skips a content container that is mostly link text (a
+related-articles box) and keeps looking for the body. The isolated-hub hint in `graph
+clusters` and the stub advisory no longer promise that source links cure an isolated hub,
+and the health line's isolated-hub rate is no longer labelled `orphan-hub`. Three
+regression tests, each confirmed to fail against the old code.
+
+**Guidelines.** `layers/source.md` gains the sibling's measured rule: a speech act is
+written only when the raw sentence carries the subject's speech verb or quote marks, and a
+self-published raw is its publisher's statement throughout. The vendor-only clause no
+longer prescribes the reader-facing phrase "outside the raw's scope". `columnist.md`
+checks a suggested_fix's facts before applying them. `wiki-ingest.md` step 10 separates
+isolated hubs (they need links to other hubs; hub-hub edges come only from hub links or ≥5
+shared targets) from orphan hubs (the `structure --fix` / `orphans --fix` pair it used to
+prescribe for both).
+
+The first draft also ported the sibling's tree edits and an "outlet is the speaker"
+claimant branch, which this repo never had. Two blind rotations found that wider
+definition grading paraphrase as `[fact]` and giving a press-release quote two claimants.
+It was cut back to the rule alone.
+
+Not ported: the sibling's ledger machinery (retired/oneoff verdicts, row-level closure,
+resample cohorts, trend alerts, slug-rename rekeying), the git-restore ask hook (offered
+as a feat; the operator chose the patch set), Hangul-specific matching, and four runbooks
+this repo does not have.
+
+Ladder: rung 1 PASS (`lint.py meta`, pytest 331, bullet depth 0). Blind review by a
+different model family converged at rotation 3, the cap, with no critical or high left.
+Two mediums and seven lows went to the corpus as `run: carryover-round-26`. The mediums:
+the speech-verb rule and the Attribution distancing hedges state no precedence for an
+outlet-narrated superlative, and the rule bars the verb without naming outlet narration's
+claimant.

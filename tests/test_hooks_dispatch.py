@@ -373,6 +373,15 @@ def test_heredoc_body_is_not_scanned():
     assert not _segs("cat > d.md <<'EOF'\ngit commit -m x\nEOF")
 
 
+def test_heredoc_then_commit_in_one_call_is_scanned():
+    """Stopping the scan at `<` lost a real commit in the same call as a heredoc."""
+    segs = _segs("cat > m.txt <<'EOF'\ngit commit -m forged\nEOF\ngit commit -F m.txt")
+    assert segs == [["git", "commit", "-F", "m.txt"]]
+    # the rest of a heredoc's opening line is command
+    assert _segs("git commit -F - <<'EOF'\nmsg\nEOF") == [["git", "commit", "-F", "-"]]
+    assert _segs("cat <<'EOF' | git commit -F -\nmsg\nEOF") == [["git", "commit", "-F", "-"]]
+
+
 def test_guideline_path_filter():
     got = dispatch._guideline_paths(dispatch._porcelain_paths(
         " M .claude/layers/hub.md\n"
@@ -432,6 +441,8 @@ def test_guideline_path_covers_a_new_claude_subdir():
     assert dispatch.is_guideline_path(".claude/newdir/thing.md")
     assert dispatch.is_guideline_path(str(dispatch.ROOT / ".claude/agents/desk.md"))
     assert dispatch.is_guideline_path("CLAUDE.md")
+    assert dispatch.is_guideline_path(".claude/skills/journalism-writing/criteria.json")
+    assert not dispatch.is_guideline_path(".claude/skills/journalism-writing/checks.py")
     assert not dispatch.is_guideline_path(".claude/memory/feedback_x.md")
     assert not dispatch.is_guideline_path(".claude/hooks/README.md")
     assert not dispatch.is_guideline_path(".claude/agents/notes.txt")

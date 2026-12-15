@@ -490,7 +490,7 @@ def run(json_out: bool = False, fix: bool = False) -> int:
     print(
         f"  health: {health['nodes']}N / {health['edges']}E "
         f"(edges/node={health['edges_per_node']}) · "
-        f"orphan-hub={health['isolated_hub_rate']:.1%} · "
+        f"isolated-hub={health['isolated_hub_rate']:.1%} · "
         f"communities={health['communities']} (largest={health['largest_community']}) · "
         f"fragile-bridges={health['fragile_bridges']}"
     )
@@ -540,7 +540,7 @@ def run(json_out: bool = False, fix: bool = False) -> int:
         for h in isolated[:20]:
             print(f"     {h}")
         if len(isolated) > 20:
-            print(f"     ... and {len(isolated) - 20} more. Add [[wikilinks]] from sources or hubs.")
+            print(f"     ... and {len(isolated) - 20} more. Link them to related hubs ([[wikilinks]] between hubs — source links do not create hub-hub edges).")
         print()
 
     if small:
@@ -566,7 +566,7 @@ def run(json_out: bool = False, fix: bool = False) -> int:
         for s in unassigned[:15]:
             print(f"     {s}")
         if len(unassigned) > 15:
-            print(f"     ... and {len(unassigned) - 15} more. Add [[wikilinks]] to entities/concepts.")
+            print(f"     ... and {len(unassigned) - 15} more. Link each to a clustered hub its body mentions.")
         print()
 
     _print_orphan_labels()

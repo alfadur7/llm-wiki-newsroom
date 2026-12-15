@@ -266,16 +266,23 @@ def _yaml_safe_string(s: str) -> str:
     return s.replace('\\', '\\\\').replace('"', '\\"')
 
 
+def _link_density(el) -> float:
+    total = len(el.get_text(strip=True))
+    return sum(len(a.get_text(strip=True)) for a in el.find_all("a")) / total if total else 1.0
+
+
 def extract_content(soup: BeautifulSoup) -> str:
     """Extract main article text from common container selectors."""
     # Remove scripts, styles, nav, footer
     for tag in soup(["script", "style", "nav", "footer", "header", "aside", "iframe"]):
         tag.decompose()
 
-    # Try known content selectors
+    # Try known content selectors. A container that is mostly link text is a
+    # related-articles box, not the body: taking it brought a raw in body-less
+    # while the article sat in an unlisted container.
     for sel in CONTENT_SELECTORS:
         el = soup.select_one(sel)
-        if el and len(el.get_text(strip=True)) > 200:
+        if el and len(el.get_text(strip=True)) > 200 and _link_density(el) < 0.5:
             return el.get_text("\n", strip=True)
 
     # Fallback: body text

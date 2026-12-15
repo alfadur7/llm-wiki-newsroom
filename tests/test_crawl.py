@@ -7,7 +7,7 @@ These tests exercise the Korean-corpus behavior of crawl (2-char Hangul
 vocabulary terms etc.), so they run under WIKI_LANG=ko via an autouse fixture."""
 import pytest
 
-from _ingest.fetch_article import extract_links
+from _ingest.fetch_article import extract_content, extract_links
 from _news import crawl as C
 from bs4 import BeautifulSoup
 
@@ -301,3 +301,12 @@ def test_crawl_redirected_seed_does_not_list_itself(vocab):
     res = C.crawl(["https://etnews.com/s"], vocab=vocab, known=set(),
                   allowed={"etnews.com"}, fetcher=fetcher)
     assert "https://etnews.com/final" not in [c["url"] for c in res["candidates"]]
+
+
+def test_extract_content_skips_link_list_container():
+    """An `article` holding only a related-articles link list is not the body."""
+    links = "".join(f"<a href='/{i}'>Related headline number {i} with link text</a>" for i in range(12))
+    body = "This is a body sentence. " * 30
+    html = f"<html><body><article>{links}</article><div><p>{body}</p></div></body></html>"
+    text = extract_content(BeautifulSoup(html, "html.parser"))
+    assert "This is a body sentence" in text

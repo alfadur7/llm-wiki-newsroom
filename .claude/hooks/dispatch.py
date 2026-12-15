@@ -100,6 +100,10 @@ def is_guideline_path(path: str) -> bool:
     q = "/" + q.lstrip("/")
     if q.endswith("/CLAUDE.md"):
         return True
+    # A writing skill's criteria.json is guideline prose too: blind review reads it as
+    # the questions it judges. checks.py is measurement code, so it stays out.
+    if q.startswith("/.claude/skills/") and q.endswith("/criteria.json"):
+        return True
     return (q.endswith(".md") and q.startswith("/.claude/")
             and not any(d in q for d in GUIDE_EXCLUDED_DIRS))
 
@@ -296,7 +300,10 @@ L2-2 stub created/edited. Three follow-up obligations:
    `sources:` out of step with the link just appended — and if that field was empty,
    `hub schema` FAILs too. Both commands are corpus-wide — neither takes a target, so
    one run can rewrite several source pages.
-   Skip the pair and the new stub escapes as an isolated hub all the way to batch lint.
+   Skip the pair and the new stub keeps an empty `sources:` — and stays an orphan hub
+   (no backlinks) if no source links it yet — until batch lint.
+   An *isolated* hub (no edge to another hub) is a different defect — it needs
+   in-body links to related hubs, which this pair does not write.
    Procedure and where it sits in the cycle: .claude/commands/wiki-ingest.md step 10.
 
 2. BUILD — the pipeline artifacts are stale:
@@ -649,6 +656,15 @@ def _git_sub(head: list[str]) -> str | None:
     return None
 
 
+_HEREDOC_RE = re.compile(r"<<-?\s*(['\"]?)(\w+)\1[^\n]*\n(.*?)^\s*\2\s*$", re.S | re.M)
+
+
+def _strip_heredoc_bodies(command: str) -> str:
+    """Drop each heredoc's body and terminator line. The rest of the opening line
+    (`<<'EOF' && git commit …`) is command, so it stays."""
+    return _HEREDOC_RE.sub(lambda m: m.group(0).split("\n", 1)[0], command)
+
+
 def _git_segments(command: str, sub: str) -> list[list[str]]:
     """Shell segments whose first token is git and that carry `sub` as its own token.
 
@@ -658,14 +674,12 @@ def _git_segments(command: str, sub: str) -> list[list[str]]:
     commit message body drops out for free: the lexer folds a quoted string into
     one token.
 
-    A `<` operator **stops the scan**, at a known cost: a heredoc writing a
-    document that contains `git commit` cannot forge a segment, but a real commit
-    following a heredoc in the same call is lost along with it.
+    Heredoc bodies are removed before lexing: a document containing `git commit`
+    cannot forge a segment, and a real commit in the same call (`git commit -F -
+    <<'EOF'`, or a heredoc write followed by a commit) is still read.
     """
     segs, cur = [], []
-    for t in [*_lex(command), ";"]:
-        if "<" in t and _is_op(t):
-            break
+    for t in [*_lex(_strip_heredoc_bodies(command)), ";"]:
         if _is_op(t):
             head = _segment_head(cur)
             if head and os.path.basename(head[0]).removesuffix(".exe") == "git" and _git_sub(head) == sub:
@@ -689,12 +703,10 @@ def _cd_before(command: str, sub: str) -> str | None:
     without a shell, so it returns None (the caller falls back to the hook location).
     Git Bash `/c/...` is rewritten to `C:/...`, which native git can read. A cd inside
     a subshell `( … )`/`$( … )` is undone at its closing paren, a pushd at its popd.
-    Same lexer and `<` stop as `_git_segments`.
+    Same lexer and heredoc stripping as `_git_segments`.
     """
     last, cur, subshells, pushed = None, [], [], []
-    for t in [*_lex(command), ";"]:
-        if "<" in t and _is_op(t):
-            break
+    for t in [*_lex(_strip_heredoc_bodies(command)), ";"]:
         if not _is_op(t):
             cur.append(t)
             continue

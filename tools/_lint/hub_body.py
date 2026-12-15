@@ -124,7 +124,9 @@ def run(fix: bool = False) -> int:
         for i in all_issues:
             print(i)
         print(
-            f"\nADVISORY — L2-2 hub body density signals "
+            # The layer calls these advisories (hub.md), but the group exits 1 and blocks
+            # VERIFY₁ — output that says only "ADVISORY" reads as publishable.
+            f"\nFAIL (exit 1 — blocks VERIFY₁) — L2-2 hub body density signals "
             f"(.claude/layers/hub.md \"body length / connections advisory\")."
         )
         print(
