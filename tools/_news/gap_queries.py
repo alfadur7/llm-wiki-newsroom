@@ -196,11 +196,8 @@ def load_gaps_json(*, limit: int = 5, gap_type: str | None = None) -> dict[str, 
                          encoding="utf-8", cwd=REPO_ROOT)
     if res.returncode not in (0, 1):  # 1 just means "gaps exist", not failure
         raise RuntimeError(res.stderr or "lint graph gaps failed")
-    body = res.stdout
-    if "{" in body:  # strip the lint header bars so json.loads can parse
-        body = body[body.index("{"):]
     try:
-        return json.loads(body)
+        return json.loads(res.stdout)  # under `--json` lint.py sends its header to stderr
     except json.JSONDecodeError as e:
         raise RuntimeError(f"failed to parse lint output: {e}") from e
 

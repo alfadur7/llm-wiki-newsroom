@@ -13,7 +13,7 @@ The copy editor of a Korean newspaper. Owns checks of format·spelling·grammar�
 
 The copy editor does no semantic analysis·qualitative evaluation; it performs only dictionary·threshold·count·schema checks. The qualitative area is the Desk's responsibility, and the two roles divide labor cleanly — the two mechanisms have **zero role overlap**.
 
-The copy editor's role is classified as an agent, but its execution is deterministic, so there is no external non-deterministic signal. Same tree, same input files → same output. **The exception is the checks that read git** — `_editor_date.py` takes commit dates via `git log` and that revision's body via `git show`, and `staleness`·`hub_schema`·`overview`·`contradiction`·`contradiction_theme` use it (`contradiction_theme` also checks for uncommitted changes via `git status`). On the same tree, a different history (a fresh-history mirror·shallow clone) or a different commit state changes those verdicts. **The checks that read the clock** are the second exception — `contradiction`·`contradiction_theme`·`graph_gaps`·`overview` compare against `date.today()`. Self-fixable (formattable) areas are auto-repaired.
+The copy editor's role is classified as an agent, but its execution is deterministic, so there is no external non-deterministic signal. Same tree, same input files → same output. **The exception is the checks that read git** — `_editor_date.py` takes commit dates via `git log` and that revision's body via `git show`, and `staleness`·`hub_schema`·`overview`·`contradiction`·`contradiction_theme` use it (`contradiction_theme` also checks for uncommitted changes via `git status`). `graph orphans --fix` prunes only against the uncommitted diff from `HEAD`. On the same tree, a different history (a fresh-history mirror·shallow clone) or a different commit state changes those verdicts. **The checks that read the clock** are the second exception — `contradiction`·`contradiction_theme`·`graph_gaps`·`overview` compare against `date.today()`. Self-fixable (formattable) areas are auto-repaired.
 
 ## Capability Boundary
 
@@ -117,4 +117,4 @@ If a `.claude/layers/*.md` guide or the `_manifest.json` roster cites a craft do
 **Risk — ignoring the exit code**:
 If the Editor-in-Chief ignores a copy-editor FAIL exit code and proceeds to the next stage, integrity breaks.
 
-**Mitigation**: stated explicitly in the Editor-in-Chief SoT — on a VERIFY₁ FAIL, proceeding to ADAPT₁ is mandatory, and skipping to VERIFY₂ (Desk) or to publish is forbidden.
+**Mitigation**: on a VERIFY₁ FAIL, proceeding to ADAPT₁ is mandatory, and skipping to VERIFY₂ (Desk) or to publish is forbidden.

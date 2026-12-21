@@ -52,7 +52,7 @@ Run these directly in the main session after ADAPT (don't trust an agent's self-
 - **Workflow args plumbing**: a script's `args.items` may not arrive as an array — embedding the item data directly in the script is more robust.
 - **Desk schema-stage failure**: a pipeline item can drop when the StructuredOutput retry limit is exceeded — re-gate any missing item with a standalone desk pass in the main session.
 - **No fabricated links**: during re-grounding, demote a non-existent hub to plain text (keep broken links at 0). A new stub is a separate gate.
-- **Theme JSON freshness**: if claim membership is stable (fully assigned · 0 unassigned), re-running `/wiki-lint contradiction theme --fix --yes` is just a metadata refresh that updates `derived_at` only (no theme-MD re-ground needed).
+- **Theme JSON freshness**: if claim membership is stable (fully assigned · 0 unassigned), re-running `/wiki-lint contradiction theme --fix` is just a metadata refresh that updates `derived_at` only (no theme-MD re-ground needed).
 
 ## Out of Scope
 

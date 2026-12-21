@@ -503,7 +503,7 @@ Final result: lint-report.md
 
 | Invocation | What --fix does |
 |------|-------------------|
-| /wiki-lint --fix (= all) | Run all groups' safe auto-fixes in a batch. Body rewrites are **excluded** (require explicit invocation); the one exception is a stale theme ↔ issue mapping, whose regeneration instruction is included |
+| /wiki-lint --fix (= all) | Run all groups' safe auto-fixes in a batch. Body rewrites are **excluded** (require explicit invocation); a stale theme ↔ issue mapping prints one candidate line |
 | /wiki-lint graph structure --fix | Auto-add entities mentioned in the body to the source's `## Connections` to reconnect orphan hubs |
 | /wiki-lint graph orphans --fix | Auto-backfill source `## Connections` → hub `sources:` frontmatter |
 | /wiki-lint graph clusters --fix | Recompute graph data (`_graph.json`·`_clusters.json`) to the current wiki state |
@@ -515,9 +515,9 @@ Final result: lint-report.md
 | /wiki-lint contradiction &lt;target&gt; --fix | The above + a Claude rewrite instruction block for that theme |
 | /wiki-lint contradiction theme --fix | A Claude instruction block to regenerate the theme ↔ issue mapping SoT (`_contradictions_themes.json`) |
 | /wiki-lint synthesis\|trail\|timeline &lt;target&gt; --fix | Create the page skeleton if absent, and emit a Claude rewrite instruction block |
-| Any other invocation --fix | A group-level call (`graph --fix`·`hub --fix`) runs that group's fixes listed above; otherwise the flag is silently ignored and only the diagnosis runs |
+| Any other invocation --fix | A group-level call (`graph --fix`·`hub --fix`) runs that group's fixes listed above; a flag the invocation does not accept is a usage error (exit 2) and no check runs. `synthesis`·`trail`·`timeline` need a target for `--fix` to do anything |
 
-The confirmation prompt can be bypassed with the `--yes` flag — use it in automated environments after pre-review.
+The confirmation prompt can be bypassed with the `--yes` flag — use it in automated environments after pre-review. It does not approve a rewrite.
 
 New cluster labels are added manually to graph/cluster_labels.json after operator review (no auto-editing).
 After --fix completes, tools/build.py runs in full (the empty per-domain overview skeletons get filled at this step).

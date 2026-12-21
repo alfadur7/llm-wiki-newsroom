@@ -47,6 +47,9 @@ tools/_raindrop_categories.json
 tools/_feedback-review.json
 tools/_failure-review.json
 
+# Chain-marker sentinel written by tools/lint.py for the chain-guard hook
+tools/_lint-chain-pending
+
 # Python bytecode cache
 __pycache__/
 *.pyc

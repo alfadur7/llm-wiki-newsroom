@@ -208,7 +208,7 @@ def _print_rewrite_block(slug: str, path: Path, exists: bool) -> None:
             f"Read {path.as_posix()} (current state)",
             "Make each dated entry source-indexed as `- **YYYY-MM-DD** [[source-id]] — one line` (keep [[entity]] only for historical anchors with no source)",
             "`## Flow Summary` trajectory overview · phase paragraphs · latest state",
-            "self-VERIFY₀: `python tools/lint.py timeline " + slug + "` → confirm flavor=path",
+            "self-VERIFY₀: `python tools/lint.py timeline " + slug + "` → every automatic (A) row of the layers/timeline.md Completion conditions passes",
         ],
         "timeline", "iterate until the bar is met (qualitative review is the desk's VERIFY₂)")
 
@@ -229,6 +229,12 @@ def run(target: str | None = None, fix: bool = False, **_kwargs) -> int:
             print(f"ERROR: unsafe target: {target!r}", file=sys.stderr)
             return 2
         if fix and not path.is_file():
+            # A timeline splits off the hub of the same stem, so no such hub means
+            # a typo. Compare stems as a set: NTFS lookups ignore case.
+            if slug not in {p.stem for d in ("entities", "concepts") for p in (WIKI / d).glob("*.md")}:
+                print(f"ERROR: a timeline slug must be a hub stem — no {slug}.md under entities/ or concepts/",
+                      file=sys.stderr)
+                return 2
             atomic_write_text(path, _skeleton(slug))
             print(f"Created skeleton: {path.as_posix()}")
             _print_rewrite_block(slug, path, exists=False)

@@ -6,7 +6,7 @@ The directory structure of this project, plus its location and prefix convention
 
 ```
 raw/          # Immutable source documents — never modify these
-  _inbox.md   # Multi-channel URL queue (unified entry point for mobile/interactive/background, auto-managed)
+  _inbox.md   # Multi-channel URL queue (unified entry point for mobile/interactive/crawl, auto-managed)
               # Meta-line format: `URL  # source=... gap=... hub=...` (.claude/operations/gap-detection-rollout.md)
   _archive.md # Accumulated fetch_inbox.py run results (includes channel and outcome, auto-managed)
 wiki/         # Claude owns this layer entirely · Obsidian vault root

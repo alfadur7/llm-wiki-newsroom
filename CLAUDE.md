@@ -172,10 +172,10 @@ Guideline-authoring voice and plan-bloat control are craft, not policy — they 
 
 **Responsibility**: detect harness events and automatically block or give feedback. The user of this folder (Claude) never reads it directly — the harness invokes it automatically.
 
-**Activation**: in `.claude/settings.json`, the hook `command` must be of the form `bash "$CLAUDE_PROJECT_DIR/.claude/hooks/<name>.sh"` — both the prefix and the anchor are mandatory. The Windows shell cannot run a bare `.sh` directly, so without `bash` every hook is silently disabled; a cwd-relative path resolves only while the session sits at the repo root, so without `$CLAUDE_PROJECT_DIR` every hook silently fails as soon as work moves into a subdirectory. Either failure surfaces as a non-blocking error, never as a block — the guard simply stops guarding.
+**Activation**: in `.claude/settings.json`, the hook `command` takes the form `bash "$CLAUDE_PROJECT_DIR/.claude/hooks/<name>.sh"` — the `bash` prefix and a cwd-independent path are both mandatory (other accepted path spellings: [`policies/platform.md`](.claude/policies/platform.md)). The Windows shell cannot run a bare `.sh` directly, so without `bash` every hook is silently disabled; a cwd-relative path resolves only while the session sits at the repo root, so such a hook silently fails as soon as work moves into a subdirectory. Either failure surfaces as a non-blocking error, never as a block — the guard simply stops guarding.
 
 **Instructions located here**:
-- `lint-chain-guard.sh` (detects the lint stdout chain marker → blocks writing the report)
+- `lint-chain-guard.sh` (detects a chain marker in lint stdout, or the sentinel file a marker-emitting run leaves — covers redirected output → blocks writing the report)
 - `dispatch.sh` + `dispatch.py` (the single Write|Edit pre/post + Bash commit-gate dispatcher — parses stdin once, merges simultaneously-firing advisories into a single payload, with a shell fallback when python3 is absent. Consolidated responsibilities:)
   - guard: exit-2 block when the per-target drift blocks in `lint-report.md` are asymmetric
   - advisory: on a `git … commit` in **command position**, names the guideline files that commit carries (same set as the ladder advisory below; a commit pathspec decides alone, else the index, else the paths the command stages) and prints the Guideline Verification Ladder — never a block, and the payload can land after the commit, so it names the not-yet-run branch too

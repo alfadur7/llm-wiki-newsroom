@@ -80,7 +80,7 @@ The Editor-in-Chief is the user-facing interface, so rather than a separate prom
 | `/wiki-discover` | Meta + Reporter assist |
 | `/wiki-trail` | Columnist L2-3 trail cycle |
 | `/wiki-timeline` | Columnist L2-2 timeline cycle |
-| `/wiki-lint --fix` | the authoring role's cycle for that Layer (Reporter or Columnist) |
+| `/wiki-lint <group> [<target>] --fix` that emits a chain marker | the authoring role's cycle for that Layer (Reporter or Columnist); `/wiki-lint --fix` (= `all --fix`) is deterministic repair only |
 | `/wiki-graph`·`/wiki-export` | Meta deterministic invocation |
 
 ## Risk Mitigation Design
@@ -109,7 +109,7 @@ In the following situations, no automatic progress is allowed and explicit appro
 
 ## Dual Approval — first-tier authority for a new Contradiction Theme Slug
 
-In the `/wiki-lint contradiction theme --fix --yes` cycle, when a new theme slug needs to be added, this role serves as the first-tier reviewer of the dual gate.
+In the `/wiki-lint contradiction theme --fix` cycle, when a new theme slug needs to be added, this role serves as the first-tier reviewer of the dual gate.
 
 **First gate — Editor-in-Chief classification consensus (this role)**:
 1. Review Stage 2.7 (a): when `len(themes) > 15` (soft recommendation) is reached, **first assess the possibility of merging into an adjacent axis**

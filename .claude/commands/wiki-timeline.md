@@ -35,7 +35,7 @@ L2-2 timeline content. The page format·authoring standard·Rubric have their So
 4. **History·future anchors** (mature topics): include pre-ingest events·future roadmaps not in the backlinks as `- **YYYY** — [[Entity]] description` / `- **YYYY (planned)** —`. No drops (lossless).
 5. **Flow summary** (required, at top) — structure per [`layers/timeline.md`](../layers/timeline.md).
 6. Write `wiki/timelines/<slug>.md` grouped by year (newest→oldest, reverse), with each dated item's **first link = `[[source-id]]`** (entity-first only for history anchors).
-7. self-VERIFY₀: `python tools/lint.py timeline <slug>` → confirm `→ path`.
+7. self-VERIFY₀: `python tools/lint.py timeline <slug>` → confirm the automatic (A) criteria of the Completion conditions in [`layers/timeline.md`](../layers/timeline.md).
 8. Publish (when the gate is passed): `log.md` append `## [YYYY-MM-DD] timeline | <entity name>`.
 
 ## Human Reviewer Gate

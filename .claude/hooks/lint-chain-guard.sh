@@ -1,9 +1,9 @@
 #!/bin/bash
 # PostToolUse(Bash|PowerShell) launcher — lint_chain_guard.py parses the stdin
-# JSON once and flags a pending chain after `tools/lint.py ... --yes|--fix`.
+# JSON once and flags a pending chain after `tools/lint.py ... --fix`.
 #
 # Marker SoT: .claude/commands/wiki-lint.md → "Chain Execution Obligation > Chain Markers"
-#   4 markers — CHAIN-REQUIRED · STALE --fix chain · ⚡ ACTION REQUIRED · Claude rewrite instruction block
+#   3 markers — STALE --fix chain · ⚡ ACTION REQUIRED · Claude rewrite instruction block
 # Effect: exit 2 → blocking feedback to Claude (stderr surfaced as system-reminder).
 #
 # Activation: registered in .claude/settings.json as a Bash|PowerShell PostToolUse hook.

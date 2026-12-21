@@ -665,3 +665,37 @@ def test_overview_auto_echo_catches_stale_counts():
     stale = "39 of the 48 sources in this cluster's catalog. What its nine hubs share."
     out = O._auto_echo_drift(stale, blocks)
     assert len(out) == 1 and "sources 48 (AUTO 51)" in out[0] and "hubs 9 (AUTO 8)" in out[0]
+
+
+@pytest.mark.parametrize("order", [("concepts", "timelines"), ("timelines", "concepts")])
+def test_page_index_prefers_hub_over_timeline_in_any_walk_order(tmp_path, monkeypatch, order):
+    """os.walk order differs by OS; a hub must win the stem it shares with its timeline."""
+    from _lint import source
+    for d, t in (("concepts", "concept"), ("timelines", "timeline")):
+        (tmp_path / d).mkdir()
+        (tmp_path / d / "Foo.md").write_text(f"---\ntype: {t}\n---\n", encoding="utf-8")
+    monkeypatch.setattr(source, "WIKI", tmp_path)
+    monkeypatch.setattr(source, "_PAGE_INDEX_CACHE", None)
+    monkeypatch.setattr(source.os, "walk", lambda _r: [(str(tmp_path / d), [], ["Foo.md"]) for d in order])
+    assert source._build_page_index()["Foo"] == ("concepts/Foo.md", "concept")
+
+
+def test_timeline_pointer_counts_multi_section_pointers():
+    from hub_timeline import POINTER_RE
+    for s in ("(detail in the 「A」 section)", "(detail in the 「A」 · 「B」 sections)", '([[s]], detail in the "A" and "B" sections)',
+              "(상세는 「A」·「B」 절)"):
+        assert len(POINTER_RE.findall(f"x {s} y")) == 1, s
+    assert not POINTER_RE.findall("x (detail in the 「A」) y")
+
+
+def test_count_mentions_reports_unassigned_sources(tmp_path, monkeypatch, capsys):
+    import count_mentions as cm
+    f = tmp_path / "a.md"
+    f.write_text("Foo\n", encoding="utf-8")
+    monkeypatch.setattr(cm, "real_source_files", lambda: [f])
+    monkeypatch.setattr(cm, "_source_clusters", lambda: {})
+    cm.run("Foo", False)
+    assert "1 unassigned" in capsys.readouterr().out
+    monkeypatch.setattr(cm, "_source_clusters", lambda: {"sources/a.md": {"primary": "c"}})
+    cm.run("Foo", False)
+    assert "unassigned" not in capsys.readouterr().out

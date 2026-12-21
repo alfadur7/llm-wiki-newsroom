@@ -540,7 +540,8 @@ def run(json_out: bool = False, fix: bool = False) -> int:
         for h in isolated[:20]:
             print(f"     {h}")
         if len(isolated) > 20:
-            print(f"     ... and {len(isolated) - 20} more. Link them to related hubs ([[wikilinks]] between hubs — source links do not create hub-hub edges).")
+            print(f"     ... and {len(isolated) - 20} more.")
+        print("     Link them to related hubs ([[wikilinks]] between hubs — source links do not create hub-hub edges).")
         print()
 
     if small:
@@ -566,7 +567,8 @@ def run(json_out: bool = False, fix: bool = False) -> int:
         for s in unassigned[:15]:
             print(f"     {s}")
         if len(unassigned) > 15:
-            print(f"     ... and {len(unassigned) - 15} more. Link each to a clustered hub its body mentions.")
+            print(f"     ... and {len(unassigned) - 15} more.")
+        print("     Link each to a clustered hub its body mentions.")
         print()
 
     _print_orphan_labels()

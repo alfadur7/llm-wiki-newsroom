@@ -68,7 +68,7 @@ Usage:
   python tools/lint.py staleness                     # layer-cascade staleness summary (all pages)
   python tools/lint.py staleness <slug>             # per-page staleness detail
 
---fix semantics (see README → /wiki-lint group table):
+--fix semantics (see .claude/commands/wiki-lint.md → group table):
   graph --fix          → structure --fix (orphan hub stem ↔ source raw-text
                          matching → append `[[<hub>]]` to matched sources'
                          `## Connections`; non-matching hubs deferred as stub body
@@ -79,12 +79,15 @@ Usage:
                          Leiden rebuild; downstream MD edits skipped)
   hub --fix            → hub schema --fix only (auto-fill deterministic fields:
                          type from directory, last_updated from git log)
-  meta --fix           → unsupported
+  meta --fix           → unsupported (exit 2 — every flag or positional the
+                         invocation does not accept is a usage error)
   overview --fix       → with target: skeleton + AUTO markers + Claude rewrite block.
                          without target (inside all --fix): un-aliased cluster-link
                          auto-correction + skeleton for missing cluster overviews.
   contradiction --fix  → AUTO marker migration + missing H2 section placeholder insertion
-                         (optional target filter)
+                         (optional target filter). Stale theme map on an explicit
+                         call: theme chain block (inside `all --fix`: one
+                         candidate line).
   contradiction theme --fix
                        → Claude rewrite instruction block for regenerating
                          _contradictions_themes.json (Phase 1→2 per Guide). Script
@@ -92,20 +95,21 @@ Usage:
   synthesis <slug> --fix
                        → create skeleton if file missing, then Claude rewrite
                          block (authoring handoff w/ roster completion criteria).
+  timeline <slug> --fix
+                       → same, but <slug> must be an existing entity/concept hub
+                         stem (else exit 2, no file created).
   trail <slug> --fix   → same as synthesis (skeleton + Claude rewrite block).
   all --fix            → mechanical repairs that each supporting group allows;
-                         the overview Claude rewrite is NOT included (a
-                         probabilistic-reasoning trigger must be requested
-                         explicitly). Contradiction theme regeneration IS
-                         reached when the stale-themes gate fires — only the
-                         explicit `contradiction theme` sub is held back
-                         (EXPLICIT_FIX_ONLY)
+                         the overview Claude rewrite and contradiction theme
+                         regeneration are NOT included (a probabilistic-
+                         reasoning trigger must be requested explicitly — a
+                         stale theme map prints one candidate line, no chain
+                         marker)
 
 Exit codes:
   0 — every group passes
   1 — at least one group reports actionable issues
-  2 — argument/usage error, or chain-pending: an emitted contradiction
-      rewrite block must be executed before any other lint/build action
+  2 — argument/usage error, or a check could not run (missing artifact)
 """
 from __future__ import annotations
 
@@ -180,10 +184,10 @@ GROUPS: dict = {
     },
     "contradiction": {
         "theme":   ("Theme derivation (JSON)",  contradiction_theme.run, {"fix"}),
-        "_target": ("Contradiction scope",      contradiction.run,   {"fix", "target", "auto_yes"}),
+        "_target": ("Contradiction scope",      contradiction.run,   {"fix", "target", "auto_yes", "sweep"}),
     },
     "source": {
-        "_target": ("Source schema (Phase 2)",  source.run,          {"fix", "target"}),
+        "_target": ("Source schema (Phase 2)",  source.run,          {"target"}),
     },
     "synthesis": {
         "_target": ("Synthesis schema (L2-3)",  synthesis.run,       {"fix", "target"}),
@@ -254,6 +258,8 @@ def _kwargs_for(accepted: set, args: argparse.Namespace, target: str | None = No
         kwargs["target"] = target
     if "auto_yes" in accepted:
         kwargs["auto_yes"] = args.yes
+    if "sweep" in accepted:
+        kwargs["sweep"] = getattr(args, "sweep", False)
     if "min_seeds" in accepted:
         kwargs["min_seeds"] = args.min_seeds
     if "min_mentions" in accepted:
@@ -273,12 +279,61 @@ def _run_one(group: str, sub: str, args: argparse.Namespace, target: str | None 
     label, fn, accepted = GROUPS[group][sub]
     display_sub = target if sub == "_target" and target else sub
     header = f"{group} {display_sub}" if sub != "_target" or target else group
-    print("=" * 72)
-    print(f"[{label}]  python tools/lint.py {header}")
-    print("=" * 72)
+    # Under `--json` the header goes to stderr — stdout must be one JSON document
+    # so a consumer can parse it as is.
+    out = sys.stderr if getattr(args, "json", False) and "json_out" in accepted else sys.stdout
+    print("=" * 72, file=out)
+    print(f"[{label}]  python tools/lint.py {header}", file=out)
+    print("=" * 72, file=out)
     rc = fn(**_kwargs_for(accepted, args, target))
-    print()
+    print(file=out)
     return label, rc
+
+
+def _pos_int(s: str) -> int:
+    n = int(s)
+    if n < 1:
+        raise argparse.ArgumentTypeError("must be 1 or greater")
+    return n
+
+
+# dest → (flag, the kwarg name in a GROUPS accepted set). Same pairs `_kwargs_for` passes.
+_FLAGS = {"json": ("--json", "json_out"), "fix": ("--fix", "fix"), "yes": ("--yes", "auto_yes"),
+          "top": ("--top", "top"), "threshold": ("--threshold", "threshold"),
+          "gap_type": ("--gap-type", "gap_type"), "min_quotes": ("--min-quotes", "min_quotes"),
+          "min_sources": ("--min-sources", "min_sources"), "min_seeds": ("--min-seeds", "min_seeds"),
+          "min_mentions": ("--min-mentions", "min_mentions"), "min_pages": ("--min-pages", "min_pages")}
+
+
+def _scope(args: argparse.Namespace) -> list[tuple[str, str]]:
+    """The (group, sub) pairs this invocation will actually run."""
+    if args.group == "all":
+        return ALL_ORDER + INFORMATIONAL
+    gm = GROUPS[args.group]
+    if args.subcmd in gm and not args.subcmd.startswith("_"):
+        return [(args.group, args.subcmd)]
+    if args.subcmd is not None:
+        return [(args.group, "_target")] if "_target" in gm else []  # main() reports the invalid subcommand
+    return [(args.group, s) for s in gm if (args.group, s) not in OPT_IN]
+
+
+def _reject_unused_args(ap: argparse.ArgumentParser, args: argparse.Namespace) -> None:
+    """A flag this invocation does not use is a usage error (exit 2). Dropped
+    silently, `meta --fix` exits 0 and reads as if a repair had run. A flag
+    given at its default value is not caught — the behavior is identical."""
+    scope = _scope(args)
+    if not scope:
+        return
+    accepted = set().union(*(GROUPS[g][s][2] for g, s in scope))
+    if len(scope) != 1:
+        accepted.discard("json_out")  # several checks' JSON is not one document
+    bad = [flag for dest, (flag, kw) in _FLAGS.items()
+           if getattr(args, dest) != ap.get_default(dest) and kw not in accepted]
+    if args.yes and not args.fix and "--yes" not in bad:
+        bad.append("--yes (without --fix)")
+    if bad:
+        cmd = args.group + (f" {args.subcmd}" if args.subcmd else "")
+        ap.error(f"`{cmd}` does not accept: {', '.join(bad)}")
 
 
 def main() -> int:
@@ -310,7 +365,7 @@ def main() -> int:
     ap.add_argument(
         "--fix", action="store_true",
         help=(
-            "Group-scoped mechanical repair. See README → /wiki-lint group table for "
+            "Group-scoped mechanical repair. See .claude/commands/wiki-lint.md group table for "
             "what each group's --fix actually does."
         ),
     )
@@ -318,7 +373,8 @@ def main() -> int:
         "--yes", "-y", action="store_true",
         help=(
             "Skip the create/delete confirmation prompt for `overview --fix` and "
-            "`contradiction --fix`. Use only after reviewing the planned changes."
+            "`contradiction --fix`. Use only after reviewing the planned changes. "
+            "It does not approve any LLM rewrite chain — an explicit call does that."
         ),
     )
     ap.add_argument("--min-seeds", type=int, default=2,
@@ -327,7 +383,7 @@ def main() -> int:
                     help="(hub suggestions) minimum total mentions for mined candidates")
     ap.add_argument("--min-pages", type=int, default=5,
                     help="(hub suggestions) minimum distinct pages for mined candidates")
-    ap.add_argument("--top", type=int, default=None,
+    ap.add_argument("--top", type=_pos_int, default=None,
                     help="(graph gaps · hub suggestions · staleness) cap the number of results shown")
     ap.add_argument(
         "--threshold", type=float, default=None,
@@ -345,6 +401,7 @@ def main() -> int:
              "timeline. see .claude/operations/gap-detection-rollout.md).",
     )
     args = ap.parse_args()
+    _reject_unused_args(ap, args)
 
     # A shallow clone gives every file the boundary commit's date, so the
     # git-history checks (listed in agents/copyeditor.md) misread staleness.
@@ -417,35 +474,22 @@ def _run_group(group: str, args: argparse.Namespace) -> int:
         if (group, sub) in OPT_IN:
             continue
         # Force fix=False for entries whose --fix is reserved for explicit
-        # invocation (see EXPLICIT_FIX_ONLY) — same gating as _run_all.
+        # invocation (see EXPLICIT_FIX_ONLY) — same gating as _run_all. The
+        # `_target` stale gate still emits the theme chain on a bare
+        # `contradiction --fix`: that explicit call is the chain opt-in.
         args.fix = False if (group, sub) in EXPLICIT_FIX_ONLY else original_fix
         label, rc = _run_one(group, sub, args)
         summary.append((label, rc))
-        if rc != 0:
-            overall = 1
+        overall = max(overall, rc)  # keep 2 (check could not run) distinct from 1 (findings)
     args.fix = original_fix
-
-    # Chain-pending elevation — mirror _run_all (see comment there). The
-    # stale-themes gate's own re-run instruction dispatches through this
-    # group runner, so the CHAIN mark + exit 2 must survive here too.
-    chain_reason = contradiction.chain_pending_reason()
 
     print("=" * 72)
     print(f"SUMMARY — group `{group}`")
     print("=" * 72)
     for label, rc in summary:
-        if chain_reason and label == "Contradiction scope":
-            mark = "CHAIN"
-        else:
-            mark = "OK  " if rc == 0 else "FAIL"
+        mark = {0: "OK  ", 1: "FAIL"}.get(rc, "ERR ")
         print(f"  [{mark}] {label}")
     print()
-    if chain_reason:
-        print("⚡ CHAIN PENDING — Claude must execute the emitted rewrite block above")
-        print(f"   (reason: {chain_reason})")
-        print("   before authoring lint-report.md or running other lint/build commands.")
-        print("   Overall: CHAIN-REQUIRED — exit code 2")
-        return 2
 
     # Surface this group's informational subs — reported, never gating.
     for g, sub in INFORMATIONAL:
@@ -473,6 +517,7 @@ def _run_all(args: argparse.Namespace) -> int:
     summary: list[tuple[str, int]] = []
     overall = 0
     original_fix = args.fix
+    args.sweep = True  # stale theme map → one candidate line (contradiction.run `sweep`)
     for group, sub in ALL_ORDER:
         # Target-based entries in all-run: pass None target → full scope.
         target = None
@@ -481,36 +526,16 @@ def _run_all(args: argparse.Namespace) -> int:
         args.fix = False if (group, sub) in EXPLICIT_FIX_ONLY else original_fix
         label, rc = _run_one(group, sub, args, target=target)
         summary.append((label, rc))
-        if rc != 0:
-            overall = 1
+        overall = max(overall, rc)  # keep 2 (check could not run) distinct from 1 (findings)
     args.fix = original_fix
-
-    # Chain-pending detection — `_lint/contradiction.py` sets a module-level
-    # flag when `--fix` hits the stale-themes gate. Distinct from FAIL: the
-    # gate emits a Claude rewrite block that MUST be executed before any
-    # other lint/build action. SUMMARY surfaces this with a CHAIN label so
-    # downstream readers (Claude included) cannot demote it to a generic
-    # remaining-work item. `--yes` is the explicit opt-in for chain
-    # execution (see `.claude/commands/wiki-lint.md` "Chain Execution
-    # Obligation"). Exit code 2 distinguishes from generic FAIL=1.
-    chain_reason = contradiction.chain_pending_reason()
 
     print("=" * 72)
     print("SUMMARY")
     print("=" * 72)
     for label, rc in summary:
-        if chain_reason and label == "Contradiction scope":
-            mark = "CHAIN"
-        else:
-            mark = "OK  " if rc == 0 else "FAIL"
+        mark = {0: "OK  ", 1: "FAIL"}.get(rc, "ERR ")
         print(f"  [{mark}] {label}")
     print()
-    if chain_reason:
-        print("⚡ CHAIN PENDING — Claude must execute the emitted rewrite block above")
-        print(f"   (reason: {chain_reason})")
-        print("   before authoring lint-report.md or running other lint/build commands.")
-        print("   Overall: CHAIN-REQUIRED — exit code 2")
-        return 2
     print("Overall: " + ("OK — all checks pass" if overall == 0 else "FAIL — see details above"))
 
     for group, sub in INFORMATIONAL:
@@ -530,11 +555,44 @@ def _run_all(args: argparse.Namespace) -> int:
             overall = 2
 
     if overall == 2:
-        print("Overall: ERROR — an informational sub could not run "
+        print("Overall: ERROR — a check could not run "
               "(see stderr above); the earlier \"Overall\" line predates it.")
 
     return overall
 
 
+# Chain-marker sentinel, read by lint_chain_guard.py alongside stdout. With the
+# output redirected (`lint.py … > out.txt`) the hook sees an empty stdout and
+# would miss the marker. Cleared at the start of every run and left behind only
+# by a run that emitted a marker, so the hook always judges the last lint run.
+CHAIN_SENTINEL = Path(__file__).parent / "_lint-chain-pending"
+_CHAIN_MARKERS = ("STALE --fix chain", "ACTION REQUIRED",
+                  "Claude rewrite instruction block")   # SoT: .claude/commands/wiki-lint.md § Chain Markers
+
+
+class _MarkerTee:
+    """Pass stdout through, recording whether a chain marker appeared."""
+    def __init__(self, stream):
+        self._s, self.hit = stream, False
+
+    def write(self, text):
+        self.hit = self.hit or any(m in text for m in _CHAIN_MARKERS)
+        return self._s.write(text)
+
+    def __getattr__(self, name):
+        return getattr(self._s, name)
+
+
+def _cli() -> int:
+    CHAIN_SENTINEL.unlink(missing_ok=True)
+    tee = sys.stdout = _MarkerTee(sys.stdout)
+    try:
+        return main()
+    finally:
+        sys.stdout = tee._s
+        if tee.hit:
+            CHAIN_SENTINEL.write_text("chain marker emitted\n", encoding="utf-8")
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(_cli())

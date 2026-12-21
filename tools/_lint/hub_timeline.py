@@ -58,8 +58,9 @@ TIMELINE_ITEM_RE = re.compile(
 # quotes per the advisory message below); the Korean "상세는 「섹션」 절" form is
 # kept for WIKI_LANG=ko corpora.
 POINTER_RE = re.compile(
-    r"\([^)]*?(?:상세는\s+「[^」]+」\s*절"
-    r"|detail in the\s+(?:「[^」]+」|\"[^\"]+\")\s*section)[^)]*?\)"
+    r"\([^)]*?(?:상세는\s+「[^」]+」(?:\s*[·,]\s*「[^」]+」)*\s*절"
+    r"|detail in the\s+(?:「[^」]+」|\"[^\"]+\")"
+    r"(?:\s*(?:[·,]|and)\s*(?:「[^」]+」|\"[^\"]+\"))*\s*sections?)[^)]*?\)"
 )
 # Verdict keywords — Korean verdict/evaluation endings + quantitative figures.
 # Automates the hub.md forbidden pattern "restatement of the body's

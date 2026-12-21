@@ -10,7 +10,7 @@ A source page (`wiki/sources/<slug>.md`) enforces **three epistemic primitives**
 ---
 title: "Source Title (English)"
 type: source
-tags: []
+tags: []                   # fill in at least 1 — an empty list fails T1
 published: YYYY-MM-DD      # report date — from raw published or extracted from article body; leave blank if unknown
 scraped: YYYY-MM-DD        # collection (scrape) date — raw `created` as-is. Weekly-briefing aggregation key
 source_file: raw/...       # raw/NewsScrap/<slug>.md or raw/PDF/<slug>.pdf

@@ -28,7 +28,6 @@ Channels of entry that populate this queue:
   - Mobile share-sheet (HTTP Shortcuts → GitHub Contents API, no metadata)
   - Interactive /wiki-news (source=interactive)
   - /wiki-news --gap (source=auto-crawl, found_on=<host> score=<n>)
-  - Background cron / /schedule (source=cron-news or hook-adapt)
 
 See .claude/operations/mobile-inbox-setup.md for the one-time mobile setup.
 """
@@ -64,7 +63,7 @@ SOURCE_MAP = REPO_ROOT / "wiki" / "sources" / "_source_map.json"
 INBOX_HEADER = """# Inbox
 
 Multi-channel URL queue. One line = one URL, optionally with `  # key=value ...` metadata attached.
-Entry channels: mobile share-sheet · `/wiki-news` interactive · `/wiki-news --gap` · background cron.
+Entry channels: mobile share-sheet · `/wiki-news` interactive · `/wiki-news --gap`.
 
 Emptied by running `python tools/_ingest/fetch_inbox.py` or `/wiki-ingest inbox`
 (failed URLs are retained so the next run retries them).

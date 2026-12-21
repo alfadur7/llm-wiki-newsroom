@@ -70,6 +70,9 @@ def run(term: str, claimant_only: bool) -> int:
     for stem, c in sorted(hits):
         print(f"    {c:24} {stem}")
     print(f"  clusters: {len(clusters)} → {clusters}")
+    n_unassigned = sum(1 for _, c in hits if c == "?")
+    if n_unassigned:
+        print(f"  ⚠ {n_unassigned} unassigned (`?`) source(s) — re-check the cluster condition after a build")
     meets = len(hits) >= 3 and len(clusters) >= 2
     print(f"  entity stub threshold (≥3 source ∩ ≥2 cluster): {'met' if meets else 'not met'} "
           f"(feedback_no_single_source_stub)")

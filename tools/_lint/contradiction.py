@@ -106,37 +106,6 @@ CLAIMS_JSON = CONTRADICTIONS_DIR / "_contradictions.json"
 # CLUSTERS_JSON (X2/F1 input) is imported from _lib — repo-root anchored, so
 # X2/F1 no longer silently degrade when lint runs from a non-root cwd.
 
-# Module-level chain-pending flag. Set when `run(fix=True)` detects that
-# `_contradictions_themes.json` is stale relative to `_contradictions.json`
-# and emits the rewrite block. `tools/lint.py` reads this via
-# `chain_pending_reason()` after `all --fix --yes` completes so the final
-# SUMMARY can elevate the signal beyond a plain `[FAIL]` (Claude must
-# execute the rewrite block before any other lint/build action).
-#
-# 2026-04-30: introduced after a Claude session demoted the rewrite block
-# to a "remaining work" item in lint-report.md instead of executing the
-# emitted Phase 1·2 chain — `--yes` flag was supposed to be the explicit
-# opt-in for chain execution. The signal here makes that contract
-# enforceable at the SUMMARY layer.
-_CHAIN_PENDING_REASON: str | None = None
-
-
-def chain_pending_reason() -> str | None:
-    """Return chain-pending reason string, or None if no chain action is required.
-
-    Read by `tools/lint.py _run_all` after the contradiction group finishes
-    to emit a CHAIN-REQUIRED summary line + non-zero exit code distinct
-    from a generic FAIL.
-    """
-    return _CHAIN_PENDING_REASON
-
-
-def _set_chain_pending(reason: str) -> None:
-    """Internal: mark module as chain-pending. Idempotent — first reason wins."""
-    global _CHAIN_PENDING_REASON
-    if _CHAIN_PENDING_REASON is None:
-        _CHAIN_PENDING_REASON = reason
-
 CONTRADICTION_REQUIRED_FRONTMATTER = {"title", "type", "last_updated"}
 CONTRADICTION_REQUIRED_SECTIONS = ("## Opposing Positions", "## Representative Evidence", "## Derived Tensions & Generational Readings", "## Interpretive Direction")
 
@@ -1416,7 +1385,7 @@ def _check_frontmatter_drift(themes_doc: dict, claims: list[dict], only_theme: s
     return notes
 
 
-def run(target: str | None = None, fix: bool = False, auto_yes: bool = False) -> int:
+def run(target: str | None = None, fix: bool = False, auto_yes: bool = False, sweep: bool = False) -> int:
     """Entry point for `python tools/lint.py contradiction [<target>] [--fix [--yes]]`.
 
     target:
@@ -1444,6 +1413,12 @@ def run(target: str | None = None, fix: bool = False, auto_yes: bool = False) ->
         portion with a hint to re-invoke with --yes.
       - True  → skip the prompt and apply the plan unconditionally.
         Use only after reviewing the planned changes upstream.
+        It never approves the LLM chain below.
+
+    sweep:
+      - True when reached through `all --fix`. A stale-themes gate then prints
+        one candidate line and no chain marker: the chain is entered only by
+        an explicit call.
 
     SoT freshness gate: when fix=True, this entry checks whether
     `_contradictions_themes.json` is stale relative to `_contradictions.json`
@@ -1452,9 +1427,8 @@ def run(target: str | None = None, fix: bool = False, auto_yes: bool = False) ->
     theme boundaries are not propagated) and the Phase 1·2 theme rewrite
     block is emitted so Claude can auto-chain the regeneration and
     re-invocation. Diagnostic output still runs so the user sees the
-    current mapping picture. The `--yes` flag on the enclosing call acts
-    as the explicit opt-in for chaining probabilistic-reasoning work
-    (theme regeneration) into a single `--fix` session.
+    current mapping picture. The explicit `contradiction --fix` call itself
+    is the opt-in for that chain — `--yes` plays no part in it.
     """
     themes_doc, themes_err = _load_themes_json()
     if themes_err:
@@ -1479,8 +1453,10 @@ def run(target: str | None = None, fix: bool = False, auto_yes: bool = False) ->
 
     if fix:
         stale, reason = is_themes_json_stale()
-        if stale:
-            _set_chain_pending(f"themes_json_stale: {reason}")
+        if stale and sweep:
+            print(f"\n[Candidate] contradiction theme regeneration — _contradictions_themes.json is stale ({reason}). "
+                  "MD changes skipped; run `/wiki-lint contradiction --fix` to regenerate.")
+        elif stale:
             print()
             print(
                 f"STALE --fix chain: _contradictions_themes.json is stale ({reason})."
@@ -1495,17 +1471,18 @@ def run(target: str | None = None, fix: bool = False, auto_yes: bool = False) ->
             print()
             print(
                 "After the rewrite block completes, re-run "
-                "`/wiki-lint contradiction --fix --yes` to reconcile MDs against "
+                "`/wiki-lint contradiction --fix` to reconcile MDs against "
                 "the refreshed theme map."
             )
             print()
             print("⚡ ACTION REQUIRED — Claude must execute the rewrite block above")
             print("   immediately, regardless of estimated work size (e.g. 250 claims).")
-            print("   The `--yes` flag is the explicit opt-in for chain execution.")
+            print("   This explicit call is the opt-in for chain execution.")
             print("   Demoting this to a 'remaining work' item violates the opt-in")
             print("   contract. Do NOT proceed to lint-report.md authoring or any")
             print("   other lint/build command until Phase 1·2 is complete.")
             print()
+        if stale:
             fix = False
 
     md_slugs = _md_theme_slugs()

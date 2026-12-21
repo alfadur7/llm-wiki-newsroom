@@ -190,7 +190,8 @@ LADDER_RUNGS = """  1. Quantitative lint — python tools/lint.py meta PASS (gui
      deliberation-narrative detectors + project voice patterns)
   2. Minimal-edit self-check — skill § Pruning + Bloat control; keep sibling
      voice/depth; present the check evidence (a bare "passed" is incomplete)
-  3. Blind review (mandatory) — diff-only reviewer, substantive/invariant
+  3. Blind review (mandatory) — reviewer gets the diff without the author's
+     intent and reads each touched file whole; substantive/invariant
      classification per hunk + gdl.* defects. Severity rule: critical/high fix
      now + re-pass; medium/low carry to the corpus (log_defect batch)
   4. Effect-measurement gate — substantive ∧ measurement-obligated type →

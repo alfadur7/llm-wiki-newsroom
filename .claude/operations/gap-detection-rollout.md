@@ -1,13 +1,13 @@
 # Gap Detection & Auto-Backfill
 
-The SoT for how the wiki diagnoses weak areas ("gaps") deterministically, then routes each kind to the right channel: background auto-enrichment for what can be filled automatically, an operator decision surface for what cannot. This file defines the gap types, thresholds, the query-generation contract, and the single-queue inbox model that the gap-detection code reads as its spec.
+The SoT for how the wiki diagnoses weak areas ("gaps") deterministically, then routes each kind to the right channel: automatic queueing for what a crawl can find, an operator decision surface for what cannot. This file defines the gap types, thresholds, the query-generation contract, and the single-queue inbox model that the gap-detection code reads as its spec.
 
 ## Goals
 
 1. Diagnose wiki gaps deterministically with a single tool (`tools/lint.py graph gaps`).
-2. Handle gaps where auto-enrichment is effective via a background chain keyed on the `_inbox.md` single queue — per-gap effectiveness and what each one takes to close are in the table below.
+2. For gaps where auto-enrichment is effective, automate detection through queueing into `_inbox.md`; ingest is an explicit operator call (§ Automation scope) — per-gap effectiveness and what each one takes to close are in the table below.
 3. Route gaps where auto-enrichment is a poor fit to their owning channel: bridge → the operator decision surface (`/wiki-discover --gaps`, Track B); contradiction → the contradiction cycle (`/wiki-lint contradiction`, Track C).
-4. Unify the three entry channels (mobile · interactive · background) into a single inbox.
+4. Unify the three entry channels (mobile · interactive · crawl) into a single inbox.
 
 ## Calibrating thresholds
 
@@ -15,12 +15,12 @@ The thresholds below were tuned against a real corpus, on a few empirical observ
 
 ## Track separation (the core decision)
 
-Background auto-enrichment is far more effective for some gap kinds than others. Tying them all into one chain produces ROI variance and side effects, so gaps split into tracks:
+Auto-enrichment is far more effective for some gap kinds than others. Tying them all into one chain produces ROI variance and side effects, so gaps split into tracks:
 
 | Gap | Auto-enrich effectiveness | Why | Track |
 |---|---|---|---|
-| single-source hub | high | Going from 1 → 2 sources on an existing hub resolves it; passes the Safe 6 conditions naturally | **Track A (auto)** |
-| stale-hub (relative staleness) | medium | A sources-only append no longer moves the hub's `hub_age` — `last_updated` is the narrative date ([`layers/hub.md`](../layers/hub.md)) — though a cascade that strengthens facts still does, so enrichment closes some but not all. The test is also relative (`hub_age - cluster_avg_age`), so the flag moves with cluster-average drift alone | **Track A (auto)** |
+| single-source hub | high | Going from 1 → 2 sources on an existing hub resolves it | **Track A (auto-queued)** |
+| stale-hub (relative staleness) | medium | A sources-only append no longer moves the hub's `hub_age` — `last_updated` is the narrative date ([`layers/hub.md`](../layers/hub.md)) — though a cascade that strengthens facts still does, so enrichment closes some but not all. The test is also relative (`hub_age - cluster_avg_age`), so the flag moves with cluster-average drift alone | **Track A (auto-queued)** |
 | bridge node | low | The two clusters don't naturally meet, which is why a bridge exists — auto-enrichment can't route around that; the real fix is a new bridge hub (gated) | **Track B (operator surface)** |
 | contradiction (orphan-claims · cap-theme · stale-theme) | very low (can backfire) | These are all theme-MD rewrite/mapping work — the `lint contradiction` cycle's domain | **Track C (separate cycle)** |
 | derived coverage (synthesis · trail · timeline) | — | A missing page that **integrates** already-ingested material; filled by columnist authoring, not external search — a different problem from an input gap | **Track D (derivation)** |
@@ -28,10 +28,10 @@ Background auto-enrichment is far more effective for some gap kinds than others.
 ### Track model
 
 ```
-Track A (background auto: single-source · stale-hub)
+Track A (auto-queued: single-source · stale-hub)
   wiki-news --gap [single-source|stale-hub]   (the diagnosis is built into crawl.py)
     → append meta to _inbox.md
-    → /wiki-ingest inbox --safe (once L2 is stable)
+    → /wiki-ingest inbox (explicit operator call)
 
 Track B (operator decision surface: bridge)
   /wiki-discover --gaps
@@ -118,7 +118,7 @@ The crawl channel's caps are SoT in `crawl.py`'s defaults — `--gap-limit` is *
 
 ## Single inbox
 
-The three entry channels — mobile share-sheet, interactive `/wiki-news`, and background auto-enrichment — unify into the single `raw/_inbox.md` queue. The mobile shortcut JS is unchanged (a plain URL append still works).
+The three entry channels — mobile share-sheet, interactive `/wiki-news`, and the link crawl — unify into the single `raw/_inbox.md` queue. The mobile shortcut JS is unchanged (a plain URL append still works).
 
 ### Meta-line format
 
@@ -138,35 +138,11 @@ https://example.com/article-C  # source=interactive query="..."
 - The meta is carried through `fetch_one` → `save_markdown` into the raw frontmatter `ingest_source` · `ingest_meta` fields.
 - The `_archive.md` line format gains one or two meta keys.
 
-## Automation levels
+## Automation scope
 
-| Level | Auto scope | Operator gate |
-|---|---|---|
-| **L1** Collect-only | `wiki-news --gap` → `_inbox.md` append (the diagnosis is built into `crawl.py`) | explicit `/wiki-ingest inbox` call |
-| **L2** Safe Auto-Ingest | L1 + automatic `/wiki-ingest inbox --safe` for raw that passes the Safe 6 | gate-triggered raw is split to `raw/_review_queue.md` for operator review; commit/push stays manual |
-| ~~L3~~ Full Auto + Commit | — | **rejected** — an agent must never commit on its own |
+`/wiki-news --gap` appends to `_inbox.md` (the diagnosis is built into `crawl.py`), and nothing after that is automatic. Ingest is an explicit `/wiki-ingest inbox` call, and gap code never calls `git commit`.
 
-### Safe 6 conditions (eligible for L2 auto-ingest)
-
-A raw item is eligible for auto-ingest only if all hold:
-1. URL/path/SHA dedup OK
-2. body ≥ 100 chars
-3. every speaker entity in the body already has a stub (no new-person-stub trigger)
-4. every `## Connections` candidate hub is an existing page (no new-cluster trigger)
-5. no new contradiction-theme mapping required (orphan claims are OK)
-6. the new source connects to ≥ 1 existing hub (prevents an orphan source)
-
-Otherwise it moves to `raw/_review_queue.md` for operator review.
-
-## Risks + mitigations
-
-| Risk | Mitigation |
-|---|---|
-| background auto-ingest pollutes the wiki | Safe 6 conditions + alarm when `_health-log.jsonl` gap trend worsens |
-| `_review_queue.md` grows unbounded | report queue length daily at the tail of log.md; auto-stop background when it exceeds the threshold (e.g. ≥30) |
-| concurrent background runs | a `raw/.bg_cycle.lock` file lock |
-| crawl fetch-volume blowup | `crawl.py` caps: `--max-pages` · `--per-domain-cap` · `--min-score` |
-| background commit violates policy | the code never calls `git commit` |
+The crawl's fetch volume is capped by `crawl.py` `--max-pages` · `--per-domain-cap` · `--min-score`.
 
 ## SoT
 

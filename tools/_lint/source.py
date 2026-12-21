@@ -84,8 +84,13 @@ def _build_page_index() -> dict[str, tuple[str, str]]:
     if _PAGE_INDEX_CACHE is not None:
         return _PAGE_INDEX_CACHE
     idx: dict[str, tuple[str, str]] = {}
-    for root, _dirs, files in os.walk(WIKI):
-        for f in files:
+    # The first page indexed takes a stem that a hub and its timeline share. os.walk
+    # order differs by OS, so pin timelines/ last — otherwise the timeline can win
+    # and C3 fails on one platform only.
+    for root, _dirs, files in sorted(
+        os.walk(WIKI), key=lambda t: (Path(t[0]).name == "timelines", t[0])
+    ):
+        for f in sorted(files):
             if not f.endswith(".md") or f.startswith("_"):
                 continue
             fp = Path(root) / f
