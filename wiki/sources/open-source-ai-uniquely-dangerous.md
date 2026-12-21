@@ -11,7 +11,7 @@ last_updated: 2026-09-23
 
 ## Summary
 
-In an IEEE Spectrum guest post, David Evan Harris, a former [[Meta]] employee, argues that "unsecured" AI systems, which he says are sometimes called open source, pose a risk society cannot yet contain. He points to [[Meta]]'s Llama 2 and its derivative "Llama 2 Uncensored," which had its safety features stripped away, and he warns of misuse in disinformation, scams, deepfake pornography, and chemical or biological weapons. He does not call for rules aimed only at unsecured AI. Instead he proposes rules for all AI systems, starting with a pause on new unsecured releases, plus rules for distribution channels and new government bodies. The piece is one half of a paired debate; the opposing post, "Open Source AI Is Good for Us," is not in the raw.
+In an IEEE Spectrum guest post, David Evan Harris, a former [[Meta]] employee, argues that "unsecured" AI systems, which he says are sometimes called open source, pose a risk society cannot yet contain. He points to [[Meta]]'s Llama 2 and its derivative "Llama 2 Uncensored," which had its safety features stripped away, and he warns of misuse in disinformation, scams, deepfake pornography, and chemical or biological weapons. He does not call for rules aimed only at unsecured AI. Instead he proposes rules for all AI systems, starting with a pause on new unsecured releases, plus rules for distribution channels and new government bodies. The piece is one half of a paired debate; the opposing post, "Open Source AI Is Good for Us," is not covered here.
 
 ## Key Claims
 

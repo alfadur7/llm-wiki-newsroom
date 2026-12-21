@@ -11,7 +11,7 @@ last_updated: 2026-09-27
 
 ## Summary
 
-In an October 25, 2024 opinion column for The Register, Steven J. Vaughan-Nichols argues that [[Meta]]'s Llama 3 is not open source, because its license's clauses on litigation and branding fail the [[OpenSourceDefinition|Open Source Definition]]. He calls the wider practice [[OpenWashing|open washing]], a term he traces to Michelle Thorne in 2009, and cites a Radboud University survey finding that most models billed as open are not. He names the [[EUAIAct|EU AI Act]]'s exemptions for open-source models as a strong incentive to open-wash, and he quotes Chainguard CEO Dan Lorenc warning that a diluted definition would push developers back into license-by-license legal review. The column carries no response from Meta; it is an opinion piece, and external assessment of its claims is outside the raw's scope.
+In an October 25, 2024 opinion column for The Register, Steven J. Vaughan-Nichols argues that [[Meta]]'s Llama 3 is not open source, because its license's clauses on litigation and branding fail the [[OpenSourceDefinition|Open Source Definition]]. He calls the wider practice [[OpenWashing|open washing]], a term he traces to Michelle Thorne in 2009, and cites a Radboud University survey finding that most models billed as open are not. He names the [[EUAIAct|EU AI Act]]'s exemptions for open-source models as a strong incentive to open-wash, and he quotes Chainguard CEO Dan Lorenc warning that a diluted definition would push developers back into license-by-license legal review. The column carries no response from Meta; it is an opinion piece and includes no external assessment of its claims.
 
 ## Key Claims
 

@@ -266,6 +266,17 @@ If one-off scratch, retarget the temp directory.
 Reference: 2026-05-08 incident — temp .py at project root;
 this advisory is the structural prevention."""
 
+RAW_TERM_MSG_TMPL = """[internal-term-advisory] pipeline term "raw" in reader-visible text — {rel}
+
+Detected: {hits}
+
+"raw" is the collection folder's name; a reader cannot open it. Name the document
+by its kind ("the article", "the post"; "the original" if none fits), and drop the path (frontmatter `source_file:` already
+carries it). The ordinary adjective ("raw data") is not a target.
+
+Non-blocking advisory — `python tools/lint.py graph internal-refs` fails on the same
+judgment. Rule SoT: .claude/policies/language.md § Wiki Content."""
+
 BROKEN_LINK_MSG_TMPL = """[broken-link-advisory] UNRESOLVED WIKILINK — {rel}
 
 Unresolved: {hits}
@@ -533,17 +544,26 @@ def run_post(data: dict) -> int:
     #    on a check failure is silence, not blocking the edit (batch is backstop).
     if "/wiki/" in path:
         bad: list = []
+        raw_hits: list = []
         try:
             # rpartition: the repo path itself may contain `/wiki/`, so the LAST
             # occurrence is the real vault boundary (`…/wiki/repo/wiki/x.md`).
             sys.path.insert(0, os.path.join(path.rpartition("/wiki/")[0], "tools"))
-            from _lib import unresolved_wikilinks  # noqa: PLC0415
+            from _lib import raw_term_hits, unresolved_wikilinks  # noqa: PLC0415
             with open(path, encoding="utf-8", errors="replace") as fh:
-                bad = unresolved_wikilinks(fh.read())
+                text = fh.read()
+            bad = unresolved_wikilinks(text)
+            if not os.path.basename(path).startswith("_"):
+                raw_hits = raw_term_hits(text)
         except Exception:
-            bad = []
+            bad, raw_hits = [], []
         # Message assembly sits OUTSIDE the guard — swallowing a template typo
         # (KeyError) too would make this advisory permanently silent.
+        if raw_hits:
+            hits = ", ".join(f"line {no} `{h}`" for no, h in raw_hits[:8])
+            if len(raw_hits) > 8:
+                hits += f" (+{len(raw_hits) - 8} more)"
+            messages.append(RAW_TERM_MSG_TMPL.format(rel=rel, hits=hits))
         if bad:
             # Name the overflow — a silent cap reads as "these are all of them",
             # so an author clears 8 of 12 and believes the page is clean.

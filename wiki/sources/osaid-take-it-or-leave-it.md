@@ -19,7 +19,7 @@ Yaniv Benhamou and Michel Reymond of the University of Geneva, writing on the Kl
 - [analysis] Yaniv Benhamou and Michel Reymond — attribute the open-washing charge to two traits: selective release of model components and documentation, and restrictive license terms
 - [analysis] Yaniv Benhamou and Michel Reymond — report the open source specialists' argument that releasing a trained model alone fails the open source test, because the model's behavior cannot be reproduced, analyzed, or modified without the other components
 - [analysis] Yaniv Benhamou and Michel Reymond — cite a report finding that several self-described "open" releases withhold training and evaluation datasets and lack documentation
-- [analysis] Yaniv Benhamou and Michel Reymond — say the downloadable [[DeepSeek]] model is not exempt from this problem, citing its training datasets and training code (the raw reads "does include," which the argument's context suggests is a dropped "not")
+- [analysis] Yaniv Benhamou and Michel Reymond — say the downloadable [[DeepSeek]] model is not exempt from this problem, citing its training datasets and training code (the post reads "does include," which the argument's context suggests is a dropped "not")
 - [fact] Yaniv Benhamou and Michel Reymond — report that [[Meta]]'s July 2023 Llama 2 license barred reuse by licensees with more than 700 million monthly active users
 - [fact] Yaniv Benhamou and Michel Reymond — report that the Llama 2 license also excluded using the model to improve or fine-tune other large language models
 - [analysis] Yaniv Benhamou and Michel Reymond — argue that Responsible AI Licenses (RAIL), which exclude uses such as discrimination or defamation, are at odds with accepted definitions of open source

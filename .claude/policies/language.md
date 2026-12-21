@@ -10,6 +10,7 @@
 - Proper nouns use the entity's standard English name. A non-English entity may keep its native-script filename (per [naming.md](naming.md)), but its `title`/`tags` carry the English form for discoverability.
 - Industry abbreviations stay in their conventional English form (LLM, RAG, API, GPU, etc.).
 - The page name inside a `[[wikilink]]` must match the filename (English TitleCase / kebab-case, or a native-script filename per the [naming.md](naming.md) convention).
+- Name the collected document by its kind ("the article", "the post", "the license"), or "the original" where no kind fits — not "the source", which on this corpus also reads as source code or as the wiki's own source page. Never write the pipeline noun "raw" or a `raw/` path in body text (frontmatter excepted), because a reader cannot open that folder. "Raw data" as an adjective is fine. `python tools/lint.py graph internal-refs` checks the "raw" half only.
 - Section titles (`## Summary`, `## Key Claims`, etc.) are the English schema tokens listed above.
 
 ## Prose Style — Natural English Body

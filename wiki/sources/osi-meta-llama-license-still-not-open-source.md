@@ -11,7 +11,7 @@ last_updated: 2026-09-23
 
 ## Summary
 
-In a February 18, 2025 opinion post by Jordan Maris, the [[OpenSourceInitiative]] (OSI) states that the licenses [[Meta]] attached to the Llama 3.x model series still fail the Open Source Definition (OSD), a year after the OSI said the same of Llama 2. The OSI says it agrees with a recent [[FreeSoftwareFoundation]] evaluation that the Llama 3.1 Community License fails freedom 0 and OSD points 5 and 6, and adds that newer Llama licenses exclude persons in the European Union. The post rejects claims by unnamed individuals that the Open Source AI Definition (OSAID) caused confusion about Llama, and calls on the community to press Meta to change the license. The post is the OSI's own position; Meta's response is outside the raw's scope.
+In a February 18, 2025 opinion post by Jordan Maris, the [[OpenSourceInitiative]] (OSI) states that the licenses [[Meta]] attached to the Llama 3.x model series still fail the Open Source Definition (OSD), a year after the OSI said the same of Llama 2. The OSI says it agrees with a recent [[FreeSoftwareFoundation]] evaluation that the Llama 3.1 Community License fails freedom 0 and OSD points 5 and 6, and adds that newer Llama licenses exclude persons in the European Union. The post rejects claims by unnamed individuals that the Open Source AI Definition (OSAID) caused confusion about Llama, and calls on the community to press Meta to change the license. The post is the OSI's own position and includes no response from Meta.
 
 ## Key Claims
 

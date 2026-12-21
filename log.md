@@ -1203,3 +1203,45 @@ Two mediums and seven lows went to the corpus as `run: carryover-round-26`. The 
 the speech-verb rule and the Attribution distancing hedges state no precedence for an
 outlet-narrated superlative, and the rule bars the verb without naming outlet narration's
 claimant.
+
+## [2026-12-21] port | a lint flag that did nothing and reported success, and "raw" in the reader's text
+
+Round 27 of the sibling port. Two threads, plus a sweep of guideline sentences that
+disagreed with the code.
+
+**CLI contract.** `meta --fix`, `source --fix` and `graph structure --json` exited 0 and
+did nothing, which reads as a repair that ran. A flag the invocation does not accept is now
+a usage error. `--yes` meant two things — skip a create/delete confirmation, and approve an
+LLM rewrite chain — so `all --fix --yes` could enter a theme re-derivation nobody had
+picked. It now means only the first; an explicit `--fix` call outside `all` is the chain
+opt-in, and `all --fix` prints a candidate line. The chain guard also read only stdout, so
+`lint.py … --fix > file` passed it; the run now leaves a sentinel the hook reads.
+
+**"raw".** Round 26 told authors to keep the word off reader pages and had no check. 34 of
+the source pages used it ("outside the raw's scope"). `graph internal-refs` now fails on
+it and the edit hook names the line. The first replacement was a mechanical swap to "the
+source"; the operator questioned the word. On this corpus "the source" reads as source
+code, and it is also the wiki's name for its own page type. The sentences were redone one
+by one, naming the document by kind (article, post, letter, press release). Flat wording
+also turned scope hedges into absence claims: review caught one that was false (the Mistral
+post cites a third-party evaluation) and four that blamed the article for a date the
+collected copy lacks. All five were corrected.
+
+**Guidelines against code.** `gap-detection-rollout.md` described an auto-ingest level, its
+six conditions, a review queue and a lock file; none exist, and only queueing is automatic.
+`wiki-lint.md` listed id reuse as lint-verified (nothing checks it) and said a claim reaches
+exactly one theme (cross-assignment is allowed). `hub.md` named three of the six page kinds
+the demotion check counts as navigational. The commit-time ladder text told authors to use
+a diff-only reviewer where the skill says to read each touched file whole. `reporter.md`
+gains the fact check on a suggested_fix that round 26 gave the Columnist.
+
+Not ported: the `last_updated` commit gate (needs CI), the uncited-source queue (0 of 66
+here), the ledger lookup and commit gate (need machinery this repo lacks), the monthly
+ledger split (478 KB here), and retiring the hub length cap (largest hub 5.9 KB). The
+article-body-span rule for source pages waits for its own round: it was measured on Korean
+sources only.
+
+Ladder: rung 1 PASS (`lint.py meta`, pytest 385). Bullet depth flags two bullets, the
+`language.md` rule and an existing `source.md` one. Blind review by a different model family
+converged at rotation 3 with no critical or high left; one medium and six lows went to the
+corpus as `run: carryover-round-27`. Rung 4 waived by the operator.

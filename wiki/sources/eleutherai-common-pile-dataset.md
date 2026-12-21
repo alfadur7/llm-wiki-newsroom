@@ -11,7 +11,7 @@ last_updated: 2026-09-27
 
 ## Summary
 
-TechCrunch's Kyle Wiggers reports that [[EleutherAI]] released the Common Pile v0.1 on 2025-06-06, an 8-terabyte collection of openly licensed and public-domain text that the organization claims is one of the largest of its kind for [[TrainingData|training AI models]]. EleutherAI says it trained two 7-billion-parameter models on part of it, Comma v0.1-1T and Comma v0.1-2T, and claims they rival [[Meta]]'s first Llama model on coding, image understanding and math benchmarks. Executive director Stella Biderman argues that copyright lawsuits have cut AI companies' transparency without changing how they source data, and that the idea that unlicensed text drives performance is "unjustified." The performance figures are EleutherAI's own claims, and no external assessment of them is within the raw's scope.
+TechCrunch's Kyle Wiggers reports that [[EleutherAI]] released the Common Pile v0.1 on 2025-06-06, an 8-terabyte collection of openly licensed and public-domain text that the organization claims is one of the largest of its kind for [[TrainingData|training AI models]]. EleutherAI says it trained two 7-billion-parameter models on part of it, Comma v0.1-1T and Comma v0.1-2T, and claims they rival [[Meta]]'s first Llama model on coding, image understanding and math benchmarks. Executive director Stella Biderman argues that copyright lawsuits have cut AI companies' transparency without changing how they source data, and that the idea that unlicensed text drives performance is "unjustified." The performance figures are EleutherAI's own claims, and the article includes no external assessment of them.
 
 ## Key Claims
 

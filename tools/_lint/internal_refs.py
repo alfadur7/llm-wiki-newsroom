@@ -18,6 +18,11 @@ mentions of these names as a topic (e.g. Claude Code's `CLAUDE.md` memory file,
 
 No --fix: removing/rephrasing a governance reference is an authoring decision
 (like `hub voice`). The check reports file·line·target for manual cleanup.
+
+A second, prose-level scan flags the work term "raw" (the raw/ collection
+folder) in the reader-visible text of the same pages *plus sources* — the graph
+site shows source bodies. The judgment lives in `_lib.raw_term_hits`, which the
+edit hook shares.
 """
 from __future__ import annotations
 
@@ -26,7 +31,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from _lib import WIKI, WIKI_SUBDIRS, read_text_cached  # noqa: E402
+from _lib import WIKI, WIKI_SUBDIRS, raw_term_hits, read_text_cached  # noqa: E402
 
 # Content destined for the RAG export (sources are excluded — their bodies are
 # not exported, only the one-line index). Root meta files are checked by name.
@@ -87,14 +92,25 @@ def run(**_kwargs) -> int:
         for line_no, target in _scan(f):
             flagged.append((f.relative_to(WIKI).as_posix(), line_no, target))
 
-    if not flagged:
-        print("OK - no published content links into the build/governance tree")
+    sources = [p for p in sorted((WIKI / "sources").glob("*.md")) if not p.name.startswith("_")]
+    terms = [(f.relative_to(WIKI).as_posix(), no, hit)
+             for f in _content_files() + sources
+             for no, hit in raw_term_hits(read_text_cached(f))]
+
+    if not flagged and not terms:
+        print("OK - no governance-internal link or reader-visible 'raw' work term in published content")
         return 0
 
-    print(f"FAIL - {len(flagged)} governance-internal link(s) in published content")
-    print("(remove or rephrase — RAG readers cannot open these, and they leak as self-meta)")
-    for rel, line_no, target in flagged:
-        print(f"  {rel}:{line_no}  → ({target})")
+    if flagged:
+        print(f"FAIL - {len(flagged)} governance-internal link(s) in published content")
+        print("(remove or rephrase — RAG readers cannot open these, and they leak as self-meta)")
+        for rel, line_no, target in flagged:
+            print(f"  {rel}:{line_no}  → ({target})")
+    if terms:
+        print(f"FAIL - {len(terms)} reader-visible 'raw' work term(s) — name the document by kind (\"the article\", "
+              "\"the post\"; policies/language.md § Wiki Content)")
+        for rel, line_no, hit in terms:
+            print(f"  {rel}:{line_no}  {hit}")
     return 1
 
 

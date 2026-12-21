@@ -11,7 +11,7 @@ last_updated: 2026-09-23
 
 ## Summary
 
-In an October 22, 2024 press release, the [[FreeSoftwareFoundation]] announced that a working group of its board members, staff, and management is drafting a statement of criteria for when a machine-learning application is free. According to the FSF, such an application is free only if its software, its raw [[TrainingData]], and the scripts that process that data all grant users the four freedoms, and the release may also need to include the model parameters under terms that permit use and redistribution. The FSF describes applications that fall short as nonfree by definition, while allowing that using some of them could be ethically excusable when data such as personal medical records cannot be released. The release is the FSF's own statement; external assessment of the criteria is outside the raw's scope.
+In an October 22, 2024 press release, the [[FreeSoftwareFoundation]] announced that a working group of its board members, staff, and management is drafting a statement of criteria for when a machine-learning application is free. According to the FSF, such an application is free only if its software, its raw [[TrainingData]], and the scripts that process that data all grant users the four freedoms, and the release may also need to include the model parameters under terms that permit use and redistribution. The FSF describes applications that fall short as nonfree by definition, while allowing that using some of them could be ethically excusable when data such as personal medical records cannot be released. The release is the FSF's own statement and includes no external assessment of the criteria.
 
 ## Key Claims
 

@@ -11,7 +11,7 @@ last_updated: 2026-09-23
 
 ## Summary
 
-This is the license text [[Meta]] publishes for Llama 3.1, dated to the model's July 23, 2024 release. It grants a royalty-free, worldwide license to use, modify, and redistribute the Llama materials, which it defines to include trained model weights and training, inference, and fine-tuning code. The grant carries conditions: redistributors must display "Built with Llama," derived models must carry "Llama" in their names, all use must follow a separate Acceptable Use Policy, and licensees with more than 700 million monthly active users must request a license that Meta may refuse. The raw is the license alone. It says nothing on whether the terms meet any open-source definition, and no outside assessment of them is in scope.
+This is the license text [[Meta]] publishes for Llama 3.1, dated to the model's July 23, 2024 release. It grants a royalty-free, worldwide license to use, modify, and redistribute the Llama materials, which it defines to include trained model weights and training, inference, and fine-tuning code. The grant carries conditions: redistributors must display "Built with Llama," derived models must carry "Llama" in their names, all use must follow a separate Acceptable Use Policy, and licensees with more than 700 million monthly active users must request a license that Meta may refuse. The page contains only the license text. It says nothing on whether the terms meet any open-source definition, and it includes no outside assessment of them.
 
 ## Key Claims
 

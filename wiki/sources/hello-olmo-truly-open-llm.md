@@ -11,7 +11,7 @@ last_updated: 2026-09-23
 
 ## Summary
 
-In this 2024-02-01 announcement, the Allen Institute for AI (Ai2) released OLMo 7B. Ai2 calls it a "truly open" large language model because it ships with its pretraining data, training code, model weights, and evaluation suite, not just the weights. Ai2 presents the full release of [[TrainingData]] and training code as what separates OLMo from the [[OpenWeights]] releases it describes as having "limited transparency." Its research leads and compute partners (AMD, CSC, Databricks), along with executives at Meta and Microsoft, are quoted endorsing the release. The page is Ai2's own announcement, and no external assessment of its "truly open" claim is within the raw's scope.
+In this 2024-02-01 announcement, the Allen Institute for AI (Ai2) released OLMo 7B. Ai2 calls it a "truly open" large language model because it ships with its pretraining data, training code, model weights, and evaluation suite, not just the weights. Ai2 presents the full release of [[TrainingData]] and training code as what separates OLMo from the [[OpenWeights]] releases it describes as having "limited transparency." Its research leads and compute partners (AMD, CSC, Databricks), along with executives at Meta and Microsoft, are quoted endorsing the release. The page is Ai2's own announcement, and it includes no external assessment of its "truly open" claim.
 
 ## Key Claims
 

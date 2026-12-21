@@ -2126,13 +2126,6 @@
     },
     {
       "from": "sources/deepseek-r1-release.md",
-      "to": "concepts/OpenWeights.md",
-      "type": "EXTRACTED",
-      "relation": "references",
-      "label": "is outside this raw's scope."
-    },
-    {
-      "from": "sources/deepseek-r1-release.md",
       "to": "entities/DeepSeek.md",
       "type": "EXTRACTED",
       "relation": "cites",
@@ -2152,6 +2145,13 @@
       "type": "EXTRACTED",
       "relation": "references",
       "label": "DeepSeek applies the \"fully open-source\" label to R1 without addressing training"
+    },
+    {
+      "from": "sources/deepseek-r1-release.md",
+      "to": "concepts/OpenWeights.md",
+      "type": "EXTRACTED",
+      "relation": "references",
+      "label": "the announcement opens R1's model weights and outputs to the community"
     },
     {
       "from": "sources/deepseek-r1-release.md",

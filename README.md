@@ -462,6 +462,7 @@ Checks are split into the groups below; invoking with no argument runs them all 
     · orphans   : bidirectional source↔entity reference match (sources frontmatter ↔ source ## Connections)
     · clusters  : Leiden community health codes [A]–[G] + health-trend log (isolated hubs, unnamed groups, fragile bridges, etc.)
     · internal-refs : whether published content links internal build/guide files (.claude/·tools/·CLAUDE.md) — blocks self-references leaking into RAG
+                     — and whether reader-visible text uses the pipeline term "raw"
     · raw-files : source page `source_file:` ↔ raw/ filename integrity (smart-quote folding/stripping; --fix repairs unambiguous matches)
 
   hub    — L2-2 hub page (entity·concept·timeline) status

@@ -11,7 +11,7 @@ last_updated: 2026-09-27
 
 ## Summary
 
-In this January 30, 2025 blog post, the [[MistralAI|Mistral AI]] team introduces Mistral Small 3, a 24B-parameter model tuned for low latency. The company releases both a pretrained and an instruction-tuned checkpoint under the Apache 2.0 license and says the weights are free to download, modify, and use in any capacity. It also says it is renewing its commitment to Apache 2.0 for its general-purpose models as it progressively moves away from models under the MRL license. The benchmark and speed figures are the company's own, measured through its internal evaluation pipeline and a vendor-run human evaluation. The post does not say whether the training data will be released, and external assessment is outside the raw's scope.
+In this January 30, 2025 blog post, the [[MistralAI|Mistral AI]] team introduces Mistral Small 3, a 24B-parameter model tuned for low latency. The company releases both a pretrained and an instruction-tuned checkpoint under the Apache 2.0 license and says the weights are free to download, modify, and use in any capacity. It also says it is renewing its commitment to Apache 2.0 for its general-purpose models as it progressively moves away from models under the MRL license. The benchmark and speed figures are the company's own, measured through its internal evaluation pipeline and a vendor-run human evaluation. The post does not say whether the training data will be released, and beyond that vendor evaluation it includes no external assessment.
 
 ## Key Claims
 

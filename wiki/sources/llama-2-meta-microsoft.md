@@ -11,7 +11,7 @@ last_updated: 2026-09-23
 
 ## Summary
 
-[[Meta]]'s newsroom announcement of Llama 2, which Meta describes as "the next generation of our open source large language model," released free of charge for research and commercial use with model weights and starting code for pretrained and fine-tuned versions. Meta names Microsoft its preferred partner, putting Llama 2 in the Azure AI model catalog and optimizing it for Windows, and argues that an open approach both spreads economic opportunity and makes AI safer. The post also lists Meta's responsibility measures, among them an Acceptable Use Policy that prohibits certain use cases; it does not reproduce the license terms themselves. It is a vendor announcement with no third-party voice — external assessment of its "open source" label is outside the raw's scope.
+[[Meta]]'s newsroom announcement of Llama 2, which Meta describes as "the next generation of our open source large language model," released free of charge for research and commercial use with model weights and starting code for pretrained and fine-tuned versions. Meta names Microsoft its preferred partner, putting Llama 2 in the Azure AI model catalog and optimizing it for Windows, and argues that an open approach both spreads economic opportunity and makes AI safer. The post also lists Meta's responsibility measures, among them an Acceptable Use Policy that prohibits certain use cases; it does not reproduce the license terms themselves. It is a vendor announcement with no third-party voice and no external assessment of its "open source" label.
 
 ## Key Claims
 

@@ -11,7 +11,7 @@ last_updated: 2026-09-23
 
 ## Summary
 
-A press release from the U.S. Department of Commerce's National Telecommunications and Information Administration (NTIA) announces its Report on Dual-Use Foundation Models with Widely Available Model Weights. According to NTIA, the report recommends that the U.S. government refrain from immediately restricting the wide availability of [[OpenWeights|open model weights]] in the largest AI systems, while building new capabilities to monitor their risks. The monitoring program it calls for would collect and evaluate evidence of risks and benefits and act on it, including possible restrictions on weight availability if warranted. The release quotes Commerce Secretary Gina Raimondo and NTIA Administrator Alan Davidson; it carries no explicit date, though its URL places it in 2024, and external assessment of the report is outside the raw's scope.
+A press release from the U.S. Department of Commerce's National Telecommunications and Information Administration (NTIA) announces its Report on Dual-Use Foundation Models with Widely Available Model Weights. According to NTIA, the report recommends that the U.S. government refrain from immediately restricting the wide availability of [[OpenWeights|open model weights]] in the largest AI systems, while building new capabilities to monitor their risks. The monitoring program it calls for would collect and evaluate evidence of risks and benefits and act on it, including possible restrictions on weight availability if warranted. The release quotes Commerce Secretary Gina Raimondo and NTIA Administrator Alan Davidson; it carries no explicit date, though its URL places it in 2024, and it includes no external assessment of the report.
 
 ## Key Claims
 

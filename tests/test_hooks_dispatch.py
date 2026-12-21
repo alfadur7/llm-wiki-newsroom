@@ -899,3 +899,13 @@ def test_the_gate_names_what_the_commit_carries(shape, tmp_path, capsys, monkeyp
     dispatch.run_pre_bash(_bash(shape))
     predicted = _named(capsys)
     assert predicted == _carried(repo, shape), shape
+
+
+def test_raw_term_advisory_names_line(tmp_path, capsys):
+    """The pipeline term "raw" in body text is named by line; frontmatter and "raw data" stay silent."""
+    f = tmp_path / "wiki" / "sources" / "s.md"
+    f.parent.mkdir(parents=True)
+    f.write_text("---\nsource_file: raw/a.md\n---\nthe raw data\nIt is not in the raw.\n", encoding="utf-8")
+    dispatch.run_post(_input("Write", str(f).replace("\\", "/")))
+    out = _payload(capsys)
+    assert "internal-term-advisory" in out and "line 5 " in out and "line 4 " not in out and "line 2 " not in out

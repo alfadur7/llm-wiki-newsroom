@@ -11,7 +11,7 @@ last_updated: 2026-09-23
 
 ## Summary
 
-An open letter dated 2026-07-24 and hosted on a Microsoft corporate-responsibility page argues that [[OpenWeights|open weight]] models are an important part of sustaining American AI leadership. The signatories say open weights expand access, strengthen competition, give customers control, and can make AI safer through outside scrutiny. They concede that released weights are beyond the developer's control, but they ask policymakers not to prohibit open weights or restrict distillation. According to the page, more than 270 companies and organizations had signed by 2026-08-03, including [[Meta]], [[Mozilla]], and Microsoft. The page carries only the signatories' own case; external assessment of its claims is outside the raw's scope.
+An open letter dated 2026-07-24 and hosted on a Microsoft corporate-responsibility page argues that [[OpenWeights|open weight]] models are an important part of sustaining American AI leadership. The signatories say open weights expand access, strengthen competition, give customers control, and can make AI safer through outside scrutiny. They concede that released weights are beyond the developer's control, but they ask policymakers not to prohibit open weights or restrict distillation. According to the page, more than 270 companies and organizations had signed by 2026-08-03, including [[Meta]], [[Mozilla]], and Microsoft. The page carries only the signatories' own case and includes no external assessment of its claims.
 
 ## Key Claims
 

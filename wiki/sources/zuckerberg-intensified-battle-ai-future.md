@@ -11,7 +11,7 @@ last_updated: 2026-09-27
 
 ## Summary
 
-A TIME news analysis reports that [[Meta]] CEO [[MarkZuckerberg|Mark Zuckerberg]] released a new generation of Llama models alongside a manifesto for [[OpenSourceAI|open-source AI]], and reads the letter as a political move against pending AI regulation. It contrasts Meta's release of [[OpenWeights|open weights]] with [[OpenAI]], Google DeepMind and [[Anthropic]], which sell model access through browsers and APIs, and it summarizes the letter's arguments on the Apple precedent, [[AISafety|safety]] and China. Two AI-safety voices answer the letter: Andrea Miotti of Control AI and Hamza Tariq Chaudhry of the Future of Life Institute. Meta and Zuckerberg speak only through the quoted letter, with no fresh comment in the piece; the raw carries no author or publication date and dates the release only as "Tuesday."
+A TIME news analysis reports that [[Meta]] CEO [[MarkZuckerberg|Mark Zuckerberg]] released a new generation of Llama models alongside a manifesto for [[OpenSourceAI|open-source AI]], and reads the letter as a political move against pending AI regulation. It contrasts Meta's release of [[OpenWeights|open weights]] with [[OpenAI]], Google DeepMind and [[Anthropic]], which sell model access through browsers and APIs, and it summarizes the letter's arguments on the Apple precedent, [[AISafety|safety]] and China. Two AI-safety voices answer the letter: Andrea Miotti of Control AI and Hamza Tariq Chaudhry of the Future of Life Institute. Meta and Zuckerberg speak only through the quoted letter, with no fresh comment in the piece; the collected copy carries no author or publication date and dates the release only as "Tuesday."
 
 ## Key Claims
 

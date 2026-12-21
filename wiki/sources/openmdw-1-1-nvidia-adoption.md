@@ -11,7 +11,7 @@ last_updated: 2026-09-23
 
 ## Summary
 
-The Linux Foundation announced on 2026-05-28 the release of OpenMDW-1.1, an updated permissive license framework written specifically for AI model distributions. According to the announcement, NVIDIA plans to adopt it across future releases of its Cosmos, Isaac GR00T, Ising, and Nemotron open model families. The Linux Foundation says OpenMDW, first launched in 2025 with the PyTorch Foundation, fills a gap left by software licenses not designed for AI artifacts and by custom AI licenses with restrictive usage terms. This is a Linux Foundation press release quoting only the Linux Foundation and NVIDIA; external assessment of the license is outside the raw's scope.
+The Linux Foundation announced on 2026-05-28 the release of OpenMDW-1.1, an updated permissive license framework written specifically for AI model distributions. According to the announcement, NVIDIA plans to adopt it across future releases of its Cosmos, Isaac GR00T, Ising, and Nemotron open model families. The Linux Foundation says OpenMDW, first launched in 2025 with the PyTorch Foundation, fills a gap left by software licenses not designed for AI artifacts and by custom AI licenses with restrictive usage terms. This is a Linux Foundation press release quoting only the Linux Foundation and NVIDIA; it includes no external assessment of the license.
 
 ## Key Claims
 

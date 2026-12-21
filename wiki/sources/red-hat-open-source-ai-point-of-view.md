@@ -11,7 +11,7 @@ last_updated: 2026-09-23
 
 ## Summary
 
-In a February 3, 2025 blog post, Red Hat CTO Chris Wright sets out Red Hat's minimum threshold for [[OpenSourceAI]]: open source-licensed model weights combined with open source software components. Wright argues that [[TrainingData]] alone does not fit the open-source "preferred form" for modification, since most community improvements come from modifying weights or [[FineTuning]] rather than touching the original data. He presents the threshold as a practical starting point, not a formal definition like the [[OpenSourceInitiative]]'s OSAID, and ties it to Red Hat's InstructLab, IBM Granite, and hybrid-cloud products. The post is a vendor's own statement; external assessment of the threshold is outside the raw's scope.
+In a February 3, 2025 blog post, Red Hat CTO Chris Wright sets out Red Hat's minimum threshold for [[OpenSourceAI]]: open source-licensed model weights combined with open source software components. Wright argues that [[TrainingData]] alone does not fit the open-source "preferred form" for modification, since most community improvements come from modifying weights or [[FineTuning]] rather than touching the original data. He presents the threshold as a practical starting point, not a formal definition like the [[OpenSourceInitiative]]'s OSAID, and ties it to Red Hat's InstructLab, IBM Granite, and hybrid-cloud products. The post is a vendor's own statement and includes no external assessment of the threshold.
 
 ## Key Claims
 

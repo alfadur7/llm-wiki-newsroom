@@ -404,6 +404,45 @@ def strip_code(text: str) -> str:
     return "\n".join(out)
 
 
+# The pipeline work term "raw" (the raw/ collection folder) used as a noun in
+# reader-visible prose — "the raw's scope", "not in the raw", "the raw carries no
+# date" — and `raw/` paths. The adjective ("the raw data", "raw capability") is
+# ordinary English: a noun follows it, and the lookahead lists what follows the
+# work term instead.
+RAW_TERM_RE = re.compile(
+    r"\b(?:the|this|that|each|its) raws?\b(?=['’]s\b|\s*(?:[.;:)\]]|$)|,? (?:which|and it|but it)\b"
+    r"|\s+(?:itself|alone|only|is|was|has|had|does|did|carries|carried|contains|gives|"
+    r"says|states|reads|names|lists|mentions|includes|omits|provides|shows|quotes|offers)\b)"
+    r"|\b(?:in|from) raw(?=\s*(?:[.;:)\]]|$))"
+    r"|(?<![\w/.\-])raw/[\w\-]+(?=/|\.\w)", re.I)
+_RAW_PATH_CODE_RE = re.compile(r"`raw/[^`]*`")
+_HTML_COMMENT_RE = re.compile(r"<!--.*?-->", re.S)
+
+
+def raw_term_hits(text: str) -> list[tuple[int, str]]:
+    """`(line number, match)` for the work term "raw" in reader-visible text —
+    outside frontmatter, HTML comments and fenced code. `lint graph internal-refs`
+    and the edit hook share this one judgment."""
+    lines = text.split("\n")
+    if text.startswith("---"):
+        end = text.find("\n---", 3)
+        if end != -1:
+            for i in range(text[:end + 4].count("\n") + 1):
+                lines[i] = ""
+    body = _HTML_COMMENT_RE.sub(lambda m: "\n" * m.group(0).count("\n"), "\n".join(lines))
+    hits: list[tuple[int, str]] = []
+    in_fence = False
+    for no, line in enumerate(body.split("\n"), 1):
+        if line.lstrip().startswith("```"):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+        hits += [(no, m.group(0)) for m in _RAW_PATH_CODE_RE.finditer(line)]
+        hits += [(no, m.group(0)) for m in RAW_TERM_RE.finditer(INLINE_CODE_RE.sub("", line))]
+    return hits
+
+
 def strip_blockquotes(text: str) -> str:
     return BLOCKQUOTE_RE.sub("", text)
 

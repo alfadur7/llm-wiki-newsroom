@@ -11,7 +11,7 @@ last_updated: 2026-09-23
 
 ## Summary
 
-The European Commission announces guidelines clarifying the scope of the AI Act's obligations for providers of general-purpose AI models, which enter into application on 2 August 2025. The guidelines define a general-purpose AI model by a training-compute threshold of 10^23 floating point operations, say when an actor modifying a model becomes a provider, set conditions under which models released under a free and open-source license may be exempt from certain obligations, and describe how adherence to the General-Purpose AI Code of Practice bears on enforcement. According to the Commission, the guidelines are not legally binding but set out its interpretation of the AI Act and will guide its enforcement; the page is the Commission's own announcement, and external assessment is outside the raw's scope.
+The European Commission announces guidelines clarifying the scope of the AI Act's obligations for providers of general-purpose AI models, which enter into application on 2 August 2025. The guidelines define a general-purpose AI model by a training-compute threshold of 10^23 floating point operations, say when an actor modifying a model becomes a provider, set conditions under which models released under a free and open-source license may be exempt from certain obligations, and describe how adherence to the General-Purpose AI Code of Practice bears on enforcement. According to the Commission, the guidelines are not legally binding but set out its interpretation of the AI Act and will guide its enforcement; the page is the Commission's own announcement and includes no external assessment.
 
 ## Key Claims
 
