@@ -91,7 +91,7 @@ Craft principles, criteria, and thresholds are the SoT in the craft skills' `cri
 - **Inline-attribution obligation** (`cit.grounding`): every key claim·number in the body is attributed to its source via `[[source-slug]]`. The narrator does not assert without a source (`enc.verdict-restraint`).
 - **Integration value**: a synthesis is **a through-running analysis laid on top of** its underlying hubs·sources, not a repetition of their detail. If it's a mere summary, an overview·hub suffices.
 - **Join grounding** (`struct.join-grounded`): when fusing two sources into one claim, don't fabricate at the seam a fact present in neither source. Write a fused claim only after confirming each component in its own source span — a conflation where each half is true but only the combination is false is the synthesis-specific risk.
-- **Slug alias** (`enc.slug-alias`): no raw exposure of kebab-case slugs ≥ 10 chars — `[[ai-coding-10x-productivity-myth|METR 19% productivity myth]]`.
+- **Slug alias** (`enc.slug-alias`): a pipe alias is recommended for kebab-case slugs ≥ 10 chars — `[[ai-coding-10x-productivity-myth|METR 19% productivity myth]]`. It is not a hard gate (Completion conditions below).
 - **Numeric precision** (`con.numeric-precision`): comparison numbers state unit·basis·point-in-time.
 
 ### Feedback loop (iterate until Rubric conditions met)

@@ -93,7 +93,7 @@ When the same natural-language trigger maps to several traversals (e.g., "rewrit
 **Risk — context loss on inter-stage hand-off**:
 Passing only the output to the next-stage role and omitting the original material violates Cognition Principle 1.
 
-**Mitigation**: on every stage hand-off, provide together (a) the previous stage's output, (b) the original GROUND material, and (c) the relevant SoT guide. State the guide SoT path explicitly.
+**Mitigation**: on every stage hand-off, provide together (a) the previous stage's output, (b) the original GROUND material, and (c) the relevant SoT guide. State the guide SoT path explicitly. Context added to a call prompt stops at confirmed facts and where they sit (file·line) — no comparison or verdict frame such as "A, not B": the author carries the frame into the body as a contrast, and it becomes a factual defect. Pass a Desk defect's suggested fix on as a recommendation for the author to re-check against the source — the defect itself keeps its severity — and do not raise a Desk reservation ("X is not confirmed") into a prescription ("state X") — a raised prescription lands in the body as an unsourced assertion.
 
 ## When the human-reviewer gate applies (obligation to invoke the wiki operator)
 

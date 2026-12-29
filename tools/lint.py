@@ -119,6 +119,15 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
+# Chain-marker sentinel, read by lint_chain_guard.py alongside stdout. With the
+# output redirected (`lint.py … > out.txt`) the hook sees an empty stdout and
+# would miss the marker. Markers come only from `--fix` runs and the hook acts
+# only on `--fix` commands, so only a `--fix` run clears it — another lint run
+# cannot erase a parallel session's pending sentinel. Cleared before the imports,
+# so a run whose import fails does not leave the previous run's sentinel behind.
+CHAIN_SENTINEL = Path(__file__).parent / "_lint-chain-pending"
+if __name__ == "__main__" and "--fix" in sys.argv:
+    CHAIN_SENTINEL.unlink(missing_ok=True)
 from _lint import (  # noqa: E402
     structure,
     source_orphans,
@@ -561,11 +570,6 @@ def _run_all(args: argparse.Namespace) -> int:
     return overall
 
 
-# Chain-marker sentinel, read by lint_chain_guard.py alongside stdout. With the
-# output redirected (`lint.py … > out.txt`) the hook sees an empty stdout and
-# would miss the marker. Cleared at the start of every run and left behind only
-# by a run that emitted a marker, so the hook always judges the last lint run.
-CHAIN_SENTINEL = Path(__file__).parent / "_lint-chain-pending"
 _CHAIN_MARKERS = ("STALE --fix chain", "ACTION REQUIRED",
                   "Claude rewrite instruction block")   # SoT: .claude/commands/wiki-lint.md § Chain Markers
 
@@ -584,7 +588,6 @@ class _MarkerTee:
 
 
 def _cli() -> int:
-    CHAIN_SENTINEL.unlink(missing_ok=True)
     tee = sys.stdout = _MarkerTee(sys.stdout)
     try:
         return main()

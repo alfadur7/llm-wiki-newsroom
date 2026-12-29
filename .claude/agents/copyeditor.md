@@ -107,7 +107,7 @@ When a check compares two values that are both auto-generated (an AUTO-block cou
 **Risk — ambiguous `--fix` auto-repair scope**:
 If repair reaches beyond the formattable area (whitespace·typo·section-name normalization) into meaning-affecting changes, the determinism guarantee breaks.
 
-**Mitigation**: `--fix` auto-repair is **deterministic transformations only**. The permitted scope is: section-name normalization (legacy `## 위키 연결` → `## Connections`, WIKI_LANG=ko only)·anchor updates·wikilink-alias normalization (the slug-alias convention; Korean aliases only under WIKI_LANG=ko)·frontmatter-key normalization (inserting placeholders for missing keys·auto-setting `type` to match the directory)·smart-quote ↔ ASCII-quote normalization·token-set Jaccard candidate matching for a broken raw path in `source_file:`. Meaning-affecting body changes (restating a claim·restructuring a sentence·actionable rewrite of a defect) are handed off to the Columnist·Reporter.
+**Mitigation**: `--fix` auto-repair is **deterministic transformations only**. The permitted actions per group are SoT in the `--fix behavior` column of [`wiki-lint.md` § Group Structure](../commands/wiki-lint.md#group-structure). Meaning-affecting body changes (restating a claim·restructuring a sentence·actionable rewrite of a defect) are handed off to the Columnist·Reporter.
 
 **Risk — craft-skill drift (verification breaks when a guide references a craft criterion no skill defines)**:
 If a `.claude/layers/*.md` guide or the `_manifest.json` roster cites a craft dot-id (jrn/con/enc/cit) that no skill's `criteria.json`·`checks.py` defines, the dot-id silently drops and the Rubric under-checks.

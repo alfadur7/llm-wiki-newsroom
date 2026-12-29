@@ -140,3 +140,14 @@ def test_load_history_refuses_unreadable_file(tmp_path):
     with pytest.raises(SystemExit):
         _review.load_history(p)
     assert _review.read_watermark(p) is None  # the read path stays fail-open
+
+
+def test_transcript_timestamp_is_read_as_a_local_date(monkeypatch):
+    """The watermark is a local date — a UTC date drops utterances east of Greenwich made
+    before UTC midnight out of the review window."""
+    from datetime import datetime, timezone
+    ts = "2026-12-29T20:30:00.000Z"
+    want = datetime(2026, 12, 29, 20, 30, tzinfo=timezone.utc).astimezone().date().isoformat()
+    assert mf._local_date(ts) == want
+    assert mf._local_date("2026-12-29") == "2026-12-29"   # naive / date-only stays as is
+    assert mf._local_date("garbage") == "garbage"[:10]

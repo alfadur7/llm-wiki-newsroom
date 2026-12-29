@@ -112,7 +112,7 @@
       "legacy": {"overview-cluster": "L3", "overview-aggregate": "L3"},
       "source": "Wikipedia:Manual of Style/Abbreviations",
       "source_url": "https://en.wikipedia.org/wiki/Wikipedia:Manual_of_Style/Abbreviations",
-      "note": "Count of 2–5-char uppercase acronyms whose first occurrence lacks a parenthetical gloss ≤ threshold (global brands·wikilinked abbreviations allowlisted). Threshold injected by manifest."
+      "note": "Count of 2–5-char uppercase acronyms whose first occurrence lacks a parenthetical gloss (`ABBR (gloss)` or `Full Name (ABBR)`) ≤ threshold (global brands·wikilinked abbreviations allowlisted). Threshold injected by manifest."
     },
     "enc.summary-style": {
       "name": "Drill-down link (Summary style)",

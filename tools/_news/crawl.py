@@ -226,6 +226,14 @@ def _load_known_urls() -> set[str]:
     return {canonicalize_url(u) for u in (sm.get("by_url") or {})}
 
 
+def _queued_urls() -> set[str]:
+    """Canonical URLs already waiting in `raw/_inbox.md` — without them
+    `--append-inbox` re-queues the same candidates every run."""
+    if not INBOX.exists():
+        return set()
+    return {canonicalize_url(u) for u, _ in parse_inbox(INBOX.read_text(encoding="utf-8"))}
+
+
 def _slug_to_url() -> dict[str, str]:
     """Reverse the source map into `{source_slug: url}` (first url wins).
 
@@ -559,7 +567,7 @@ def main() -> int:
     result = crawl(
         seeds,
         vocab=build_vocabulary(),
-        known=_load_known_urls(),
+        known=_load_known_urls() | _queued_urls(),
         allowed=allowed_hosts(),
         max_pages=args.max_pages,
         max_depth=args.max_depth,

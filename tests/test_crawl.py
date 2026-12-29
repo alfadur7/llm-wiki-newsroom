@@ -310,3 +310,13 @@ def test_extract_content_skips_link_list_container():
     html = f"<html><body><article>{links}</article><div><p>{body}</p></div></body></html>"
     text = extract_content(BeautifulSoup(html, "html.parser"))
     assert "This is a body sentence" in text
+
+
+def test_inbox_queued_urls_count_as_known(tmp_path, monkeypatch):
+    """`--append-inbox` must not re-queue a URL already waiting in the inbox."""
+    inbox = tmp_path / "_inbox.md"
+    inbox.write_text("# Inbox\n\nhttps://example.com/a?utm_source=x\n", encoding="utf-8")
+    monkeypatch.setattr(C, "INBOX", inbox)
+    assert C._queued_urls() == {C.canonicalize_url("https://example.com/a")}
+    monkeypatch.setattr(C, "INBOX", tmp_path / "missing.md")
+    assert C._queued_urls() == set()

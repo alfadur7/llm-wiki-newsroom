@@ -37,12 +37,22 @@ import json
 import re
 import sys
 from collections import Counter, defaultdict
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _review  # noqa: E402  # shares the review-cycle watermark skeleton (isomorphic to mine_failures)
 from _lib import REPO_ROOT, korean_mode  # noqa: E402
+
+
+def _local_date(ts: str) -> str:
+    """Transcript UTC timestamp → local date. The watermark is a local date, so comparing
+    the UTC date drops utterances made before UTC midnight east of Greenwich out of the window."""
+    try:
+        dt = datetime.fromisoformat(ts.replace("Z", "+00:00"))
+    except ValueError:
+        return ts[:10]
+    return dt.astimezone().date().isoformat() if dt.tzinfo else ts[:10]
 
 # Default transcript dir is derived from the repo path (Claude Code encodes the
 # project path as a `c--…` slug under ~/.claude/projects). Derive it so the path
@@ -206,7 +216,7 @@ def _scan(transcript_dir: Path, samples_per_pattern: int, since: str | None):
                     text = extract_user_text(d)
                     if text is None:
                         continue
-                    ts = (d.get("timestamp") or "")[:10]
+                    ts = _local_date(d.get("timestamp") or "")
                     is_kickoff = not kickoff_seen  # the session's actual first utterance (decided before the window filter)
                     kickoff_seen = True
                     if not _review.in_window(ts, since):

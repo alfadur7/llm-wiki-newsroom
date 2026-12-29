@@ -1245,3 +1245,47 @@ Ladder: rung 1 PASS (`lint.py meta`, pytest 385). Bullet depth flags two bullets
 `language.md` rule and an existing `source.md` one. Blind review by a different model family
 converged at rotation 3 with no critical or high left; one medium and six lows went to the
 corpus as `run: carryover-round-27`. Rung 4 waived by the operator.
+
+## [2026-12-30] port | a sentinel any lint run could erase, and a gloss the check refused in the form its own skill prescribes
+
+Round 28 of the sibling port. Of 92 upstream commits, 27 touched shared surfaces; most were
+its defect-ledger machinery, which this repo does not have. No back-ports in range, and the
+sibling has since retired its public-mirror procedure, so nothing flows back.
+
+**Code.** The chain sentinel was cleared at the start of every lint run, so a plain run in
+one session erased a pending chain another session's `--fix` had left; it is now cleared
+only by a `--fix` run, before the imports, so a failed import cannot leave a stale one
+either. The commit gate prefixed a `cd` directory onto magic pathspecs (`.claude/:!memory`
+is a literal), which under `git add -A ':!memory'` replaced the broad scope with a path
+naming nothing and silenced the gate. `enc.abbr-gloss` accepted only `ABBR (gloss)`, while
+the skill prescribes `Full Name (ABBR)`; both now pass. On this corpus the overview L3
+output did not change (no current hit uses the full-name form). Smaller: `build` resolved
+raw paths against the cwd, curl expanded `[]`/`{}` in URLs, the crawler re-queued URLs
+already in the inbox, `mine_feedback` compared UTC transcript dates with a local-date
+watermark, and prefilter now warns when a new file's punctuation-free name matches an
+existing source.
+
+**Guidelines.** `wiki-lint-theme-mapping.md` said Phase 1 `other-fragmentary` is kept "as-is
+(no re-review)" while its own Priority Source Read criterion 3 re-reads those claims.
+`wiki-timeline.md` built its source pool without the qmd step `layers/timeline.md` requires.
+The hand-off mitigation gains the rule that a call prompt carries confirmed facts and their
+location, not a comparison frame, and that a Desk fix passes as a recommendation while the
+defect keeps its severity. `copyeditor.md`'s copy of the `--fix` scope became a pointer to
+the table it duplicated. `guideline-writing` gains the rule to fix a defect by replacing or
+deleting the wrong phrase, kept outside the 5-step list so that name stays true.
+
+**Layers (operator-approved).** `overview.md`: a section with a per-paragraph layout table
+follows its sentence counts. `synthesis.md`: the slug alias is recommended, not gated — the
+body had said "no raw exposure" while the completion conditions already called it optional.
+Both were measured upstream (blind rewrite × blind desk); they were not re-measured here.
+
+Not ported: the ledger lookup/pending family, the defect-severity SoT with its `info` grade
+(it presumes a large low backlog), the Ladder gain/loss check (needs the full-text pass and
+hunk classification this Ladder lacks), Korean-only matchers, and fixes to upstream-only
+code (absorbed-stub merge chain, JSON-LD publish date, freshness, review ledger).
+
+Ladder: rung 1 PASS (`lint.py meta`, pytest 391, `lint all` OK). Blind review by a different
+model family converged at rotation 2: two highs fixed (a Desk-defect sentence that read as a
+downgrade, and a bare "criterion 3" beside Core Principle 3), five mediums and eleven lows to
+the corpus as `run: carryover-round-28`. Rung 4: the two layer edits adopted on the operator's
+approval with upstream measurement; no newsroom measurement run.

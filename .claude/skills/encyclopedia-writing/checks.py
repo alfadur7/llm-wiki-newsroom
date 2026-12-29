@@ -113,7 +113,10 @@ def find_abbr_violations(content: str) -> list:
             continue
         if abbr not in seen:
             after = clean[m.end():m.end() + 2]
-            if after.lstrip().startswith("("):
+            before = clean[max(0, m.start() - 2):m.start()]
+            # `ABBR (gloss)` and `Gloss (ABBR)` are both glosses — the latter only when the
+            # abbreviation sits alone inside the parentheses.
+            if after.lstrip().startswith("(") or (before.rstrip().endswith("(") and after.startswith(")")):
                 seen[abbr] = 0
             else:
                 seen[abbr] = 1

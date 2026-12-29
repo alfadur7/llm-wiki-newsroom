@@ -53,6 +53,8 @@ Absorb into an existing section, table, or matrix by default; create something n
 - a new table or matrix added
 - the same information already exists in another SoT
 
+**Fixing a defect**: replace or delete the wrong phrase. If the defect is a missing element (an actor, an entry point, a stop condition, a reason), add only that element where it belongs. Do not fix by appending an explanatory clause to a paragraph that already carries many rules — such clauses often create new defects.
+
 **File naming (T1 prescriptive default)**: a new memory/policy/hook file takes an imperative form — `no_X` · `X_to_Y` · `X_not_Y`. Descriptive names (`*_voice` · `*_posture`) require two-step inference on recall and match utterance patterns weakly.
 
 ## Blind Review Protocol

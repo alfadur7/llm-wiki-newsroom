@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -63,6 +64,11 @@ def extract_url(raw_path: Path) -> str | None:
     return None
 
 
+def _title_key(path: str) -> str:
+    """File stem with case, punctuation and whitespace dropped."""
+    return re.sub(r"[\W_]+", "", Path(path).stem.lower())
+
+
 def classify(folder: Path) -> dict:
     map_path = WIKI / "sources" / "_source_map.json"
     if not map_path.exists():
@@ -75,6 +81,11 @@ def classify(folder: Path) -> dict:
     # Canonical index catches re-scrape variants whose URL differs from a known
     # source only by tracking params (utm_*, fbclid). Built once; exact match wins.
     by_url_canon: dict = {canonicalize_url(k): v for k, v in by_url.items()}
+    # The same article saved from two places (outlet original vs. a syndicated copy)
+    # can differ in URL and in filename punctuation, slipping past both by_url and
+    # by_path. A matching punctuation-free filename only warns — the same title is
+    # no proof of the same article, so the file is not reclassified.
+    by_title: dict = {_title_key(k): v for k, v in by_path.items()}
 
     url_dup: list = []
     path_dup: list = []
@@ -131,7 +142,10 @@ def classify(folder: Path) -> dict:
             path_dup.append({"path": rel, "slug": by_path[norm]})
             continue
 
-        genuine_new.append({"path": rel, "url": url, "size": size})
+        item = {"path": rel, "url": url, "size": size}
+        if _title_key(rel) in by_title:
+            item["same_title"] = by_title[_title_key(rel)]
+        genuine_new.append(item)
 
     return {
         "folder": folder.as_posix(),
@@ -171,6 +185,8 @@ def render_markdown(result: dict, verbose: bool = False) -> str:
             url_part = f"  url: {item['url']}" if item["url"] else "  url: (none)"
             lines.append(f"- {item['path']}")
             lines.append(f"  {url_part}")
+            if item.get("same_title"):
+                lines.append(f"    ! same title as existing source: {item['same_title']}")
         lines.append("")
     else:
         lines.append("No genuine new candidates — all files match existing sources.")

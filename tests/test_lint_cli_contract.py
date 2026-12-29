@@ -100,13 +100,23 @@ def test_hook_silent_without_sentinel_or_marker(tmp_path):
     assert _hook_rc(tmp_path, sentinel=False) == 0
 
 
-def test_cli_writes_sentinel_on_marker_and_clears_on_clean_run(tmp_path, monkeypatch):
+def test_cli_writes_sentinel_on_marker(tmp_path, monkeypatch):
     s = tmp_path / "_lint-chain-pending"
     monkeypatch.setattr(lint, "CHAIN_SENTINEL", s)
     monkeypatch.setattr(lint, "main", lambda: print("STALE --fix chain: x") or 2)
     assert lint._cli() == 2 and s.exists()
-    monkeypatch.setattr(lint, "main", lambda: print("Overall: OK") or 0)
-    assert lint._cli() == 0 and not s.exists()
+
+
+def test_only_fix_run_clears_sentinel_even_on_import_failure(tmp_path):
+    """A non---fix run leaves a parallel session's sentinel alone; a --fix run clears it even when its imports fail."""
+    (tmp_path / "tools").mkdir()
+    shutil.copy(ROOT / "tools" / "lint.py", tmp_path / "tools")  # no _lint package → import fails
+    s = tmp_path / "tools" / "_lint-chain-pending"
+    s.write_text("x")
+    run = lambda *a: subprocess.run([sys.executable, str(tmp_path / "tools" / "lint.py"), *a],  # noqa: E731
+                                    capture_output=True)
+    assert run("hub").returncode and s.exists()
+    assert run("contradiction", "--fix").returncode and not s.exists()
 
 
 def test_all_sweep_prints_candidate_not_chain_marker(monkeypatch, capsys):

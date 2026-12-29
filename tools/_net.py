@@ -256,7 +256,7 @@ def _curl_one_hop(
     os.close(fd)
     try:
         args = [
-            _CURL_BIN, "-sS", "--compressed", "--max-redirs", "0",
+            _CURL_BIN, "-sS", "--compressed", "--max-redirs", "0", "--globoff",  # no glob expansion of [] {} in the URL
             "--connect-timeout", str(timeout), "--max-time", str(timeout + 10),
             "-D", "-", "-o", body_path, "-w", f"{_CURL_STATUS_MARKER}%{{http_code}}",
             url,

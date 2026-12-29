@@ -620,6 +620,20 @@ def test_cd_into_subdir_names_paths_relative_to_it(tmp_path, capsys, monkeypatch
     assert ".claude/policies/naming.md" in _payload(capsys)
 
 
+def test_cd_into_subdir_magic_pathspec_keeps_its_magic(tmp_path, capsys, monkeypatch):
+    """After a cd, the prefix goes on the path after the magic — `.claude/:!x` is a literal
+    that names nothing, which replaced the broad `-A` scope and silenced the gate."""
+    assert dispatch._under("wiki", ":!x.md") == ":!wiki/x.md"
+    assert dispatch._under("wiki", ":(exclude)x.md") == ":(exclude)wiki/x.md"
+    assert dispatch._under("wiki", ":/x.md") == ":/x.md"  # root-relative magic is left alone
+    r = _repo(tmp_path)
+    (r / ".claude" / "policies" / "naming.md").write_text("edited", encoding="utf-8")
+    monkeypatch.setattr(dispatch, "ROOT", r)
+    sub = (r / ".claude").as_posix()
+    dispatch.run_pre_bash(_bash(f"cd {sub} && git add -A ':!memory' && git commit -m x"))
+    assert ".claude/policies/naming.md" in _payload(capsys)
+
+
 def test_pre_bash_commit_all_reads_the_whole_repo(tmp_path, capsys, monkeypatch):
     """`git commit -am` names no path — with nothing to narrow by, the whole repo is right."""
     r = _repo(tmp_path)

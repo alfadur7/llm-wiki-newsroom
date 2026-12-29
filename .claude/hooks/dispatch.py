@@ -763,6 +763,12 @@ def _under(prefix: str, t: str) -> str:
     reading wins.
     """
     t = t.replace("\\", "/")
+    if prefix and t[:1] == ":":
+        # Magic pathspec (`:!x`, `:(exclude)x`): the prefix goes on the path after the
+        # magic — `sub/:!x` is a literal git matches against nothing. `:/` and `top` are
+        # root-relative already.
+        m = re.match(r":(\([^)]*\)|[!^/]*):?", t)
+        return t if "/" in m[1] or "top" in m[1] else m[0] + _under(prefix, t[m.end():])
     p = os.path.normpath(os.path.join(prefix, t)).replace("\\", "/")
     if prefix and not (ROOT / p).exists() and (ROOT / t).exists():
         return os.path.normpath(t).replace("\\", "/")

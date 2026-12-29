@@ -85,7 +85,7 @@ Execution is a sequential pipeline of two Phases. Each Phase runs independently,
 | **Phase 1 — Filter & Survey** | Identify trivial fragmentary + judgment-ambiguous claims (selecting Phase 2 focused-analysis targets) | Preliminary themes (fine) + confirmed `other-fragmentary` + `unassigned` (source-Read targets) |
 | **Phase 2 — Converge with Source Detail** | Derive coarse contradiction axes from Phase 1's focused claims + necessary source-detail Reads | Themes within 15 + final `other-fragmentary` |
 
-**Phase linkage**: Phase 2 carries over Phase 1's `_contradictions_themes.json` — keeps `other-fragmentary`, resolves `unassigned` via source Reads, and reconstructs preliminary themes into coarse axes. Not strictly stateless but a **sequential pipeline** model.
+**Phase linkage**: Phase 2 carries over Phase 1's `_contradictions_themes.json` — keeps `other-fragmentary` (except re-entries under Priority Source Read criterion 3), resolves `unassigned` via source Reads, and reconstructs preliminary themes into coarse axes. Not strictly stateless but a **sequential pipeline** model.
 
 ---
 
@@ -226,7 +226,7 @@ Exception application is **only when explicit argumentation is possible**. Do no
 - Every theme must have **contentiousness** (contradiction · opposition · tension). No mere topic groupings
 - `other-fragmentary` is the **residual-absorption bucket**:
   - Phase 1: weakly-contentious one-off claims (a single event · a time difference · a simple fact check, etc.)
-  - Phase 2: keep Phase 1 fragmentary + absorb themes below the lower bound of 5 that are not core-issue exceptions
+  - Phase 2: keep Phase 1 fragmentary (except re-entries under Priority Source Read criterion 3) + absorb themes below the lower bound of 5 that are not core-issue exceptions
 - Every theme other than `other-fragmentary` has a **clear single contradiction axis**
 
 #### 7. Slug·Name Naming Criteria
@@ -271,7 +271,7 @@ The Phase 1 output is the human reviewer's mid-review target. Claude keeps the P
 
 1. **Carry over the Phase 1 output**
    - Read `_contradictions_themes.json` (phase=1 output)
-   - `other-fragmentary.claim_ids` → **keep as-is** in Phase 2 (no re-review)
+   - `other-fragmentary.claim_ids` → **keep** in Phase 2. Re-review only the claims that meet Priority Source Read criterion 3
    - `unassigned` → the source-Read target list
    - preliminary themes → candidates to be reconstructed into coarse axes
 
@@ -294,7 +294,7 @@ The Phase 1 output is the human reviewer's mid-review target. Claude keeps the P
 
 5. **Classification (Stage 2 Converge)**
    - Assign focused claims to coarse axes. Cross-assign only with explicit evidence
-   - Claims that were in `unassigned` are, per source-Read results, (i) assigned to a coarse axis or (ii) moved to `other-fragmentary`. The final Phase 2 `unassigned` should be an empty array
+   - Claims that were in `unassigned` are, per source-Read results, (i) assigned to a coarse axis or (ii) moved to `other-fragmentary`. An `other-fragmentary` claim re-read under Priority Source Read criterion 3 goes to (i) if the Read grounds an axis, else stays. The final Phase 2 `unassigned` should be an empty array
 
 6. **Stage 2.7 — Convergence check**
    - (a) `len(themes) > 15` (exceeds the recommended upper bound including other) → two-way handling:
@@ -333,7 +333,7 @@ Everything mechanical below is decided by `python tools/lint.py contradiction th
 - [ ] **Cross-assignment justification** — a claim carried by several themes has explicit evidence for each (Core Principle 3)
 - [ ] **Phase 1 lower bound** — no preliminary theme holds a single claim
 - [ ] **Phase 1 residue is deliberate** — whatever stays in `unassigned` is genuinely ambiguous and you can say why (the rationale is not written into JSON)
-- [ ] **Phase 2 starts from Phase 1** — its `other-fragmentary` · `unassigned` are the starting point, and no claim leaves `other-fragmentary` on the way (Pitfall P4)
+- [ ] **Phase 2 starts from Phase 1** — its `other-fragmentary` · `unassigned` are the starting point, and a Phase 1 claim leaves `other-fragmentary` only through a Priority Source Read criterion-3 Read that places it on an axis (Pitfall P4)
 - [ ] **Exception rationale stated** — every theme leaning on a Core Principle 5 (a)·(b)·(c) exception, or on the single-axis exemption above the upper bound, says which one and why
 - [ ] **Source-Read record** — you can say which source was read for which claim judgment (kept as working notes, not written into JSON)
 

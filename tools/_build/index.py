@@ -396,7 +396,8 @@ def run() -> None:
         # lookup misses, the article looks new, a duplicate source page is
         # almost created). Surface as advisory; the deep audit + autofix
         # lives in `python tools/lint.py graph raw-files [--fix]`.
-        if not (Path(source_file).is_file() or Path(norm_path).is_file()):
+        # Repo-relative paths — resolve against REPO_ROOT, not the cwd.
+        if not ((REPO_ROOT / source_file).is_file() or (REPO_ROOT / norm_path).is_file()):
             missing_raw.append((slug, source_file))
 
     source_map = {"by_url": by_url, "by_path": by_path}
